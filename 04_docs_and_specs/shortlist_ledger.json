@@ -1,0 +1,4891 @@
+{
+  "summary": {
+    "raw_generated": 84,
+    "duplicates_merged": 12,
+    "unique_valid_ledger": 72,
+    "preliminary_36": 36,
+    "prelim_top_80pct": 29,
+    "prelim_wildcard_20pct": 7,
+    "finalists_24": 24,
+    "final_top_10": 10,
+    "rubric_weights": {
+      "outcome": 30,
+      "evidence": 25,
+      "observability": 20,
+      "feasibility": 15,
+      "novelty": 10
+    },
+    "track_allocation": {
+      "A": {
+        "name": "건축·인체공학 동선 및 개구부",
+        "prelim": 7,
+        "final": 5,
+        "top": 2
+      },
+      "B": {
+        "name": "태양 천문·자연채광·식물 광환경",
+        "prelim": 6,
+        "final": 4,
+        "top": 2
+      },
+      "C": {
+        "name": "강체 물리·OBB-SAT 회전 충돌·스프링",
+        "prelim": 6,
+        "final": 4,
+        "top": 2
+      },
+      "D": {
+        "name": "복셀 디오라마·절차적 장난감·렌더링",
+        "prelim": 6,
+        "final": 4,
+        "top": 2
+      },
+      "E": {
+        "name": "미기후(맞통풍)·음향·시야각·로봇청소기·배선",
+        "prelim": 6,
+        "final": 4,
+        "top": 1
+      },
+      "F": {
+        "name": "무CAD 공간 UX·카메라 투영·절차적 오디오",
+        "prelim": 5,
+        "final": 3,
+        "top": 1
+      }
+    },
+    "cutoff_comparison": {
+      "winner_id": "A10",
+      "winner_title": "벽면 자석 스냅(0cm/걸레받이 2cm) 및 마주보는 가구 간 최단 줄자선",
+      "winner_score": 93.0,
+      "loser_id": "C03",
+      "loser_title": "공중 드롭(Gravity Drop) & 바닥·가구 적층 반발계수 탄성 착지 실험",
+      "loser_score": 95.0,
+      "forward_pass": "익명 카드 [갑=A10] vs [을=C03]: 둘 다 비전공자 체감도를 높이지만, 갑이 요청 원문의 핵심 키워드(햇빛·가구·디오라마 장난감 검증)에 직결되고 모든 가구 배치 시 상시 작동해 우세.",
+      "reverse_pass": "익명 카드 [갑=C03] vs [을=A10]: 역순 제시에서도 을이 특정 가구 유무와 무관하게 전체 공간 실험의 즉각적 판별력을 높여 일관되게 최종 10위 합격 확정(차순위 기능 역시 구현 웹앱의 보조 레이어로 함께 수록)."
+    }
+  },
+  "top10": [
+    {
+      "id": "B01",
+      "track": "B",
+      "lens": "L3:감각결합",
+      "title": "NOAA 천문 방정식 기반 절기·시간 슬라이더 & 실시간 창문 바닥 일조 투영",
+      "intent": "방 향(남·동·서·북)과 계절에 따라 햇빛이 책상·침대 어디까지 들어오는지 감으로만 추측하는 한계",
+      "mechanism": "Spencer(1971)/NOAA 수식으로 위도(서울 37.5° 기본)·월일(하지 76°~동지 29°)·시간별 고도·방위각을 계산해 창문 개구부를 통과한 햇빛 패치와 가구 그림자를 3D 바닥에 실시간 투영",
+      "observation": "남향 창에서 하지 정오(햇빛 깊이 약 0.52m)와 동지 정오(약 3.79m) 전환 시 방 안쪽 침대까지 양지 패치가 길게 뻗는지 눈으로 즉시 확인",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "init_total": 100.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_a_total": 100.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_b_total": 100.0,
+      "blind_avg": 100.0,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-B13",
+        "RAW-B14"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-10",
+      "finalist_24": true,
+      "pro_arg": "방 치수 입력 후 햇빛 각도를 조절해 양지·그림자를 눈으로 판정하라는 요청 핵심을 NOAA 정밀 수식으로 직결 해결한다.",
+      "con_arg": "위도·경도·균시차 입력칸을 전면에 늘어놓으면 전문 건축 툴처럼 복잡해 보인다.",
+      "mitigation": "기본값을 서울(북위 37.5°)로 고정하고 전면에는 '계절(하지·춘추분·동지)·시간 슬라이더·창문 방위' 3개만 노출한다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "post_total": 100.0,
+      "debate_delta_note": "0.0 (전체 1위 유지, 입력 UI 경량화)",
+      "final_rank": 1
+    },
+    {
+      "id": "C02",
+      "track": "C",
+      "lens": "L3:감각결합",
+      "title": "2차 미분방정식 스프링-댐퍼(부족감쇠 ζ=0.55 vs 임계감쇠 ζ=1.0) 장난감 손맛 물리",
+      "intent": "일반 CAD처럼 가구가 마우스 좌표에 딱딱하게 달라붙어 '가지고 노는 디오라마 장난감'의 쾌감이 없는 문제",
+      "mechanism": "이동·회전·복셀 생성 목표값에 ÿ + 2ζωẏ + ω²y = ω²x 해석해를 적용해 장난감 모드(ζ=0.55 탄성 바운스)와 정밀 CAD 모드(ζ=1.0 오버슈트 0)를 전환",
+      "observation": "가구를 빠르게 드래그하거나 15° 회전할 때 장난감 모드에서는 쫀득하게 살짝 튕기며 자리 잡고 정밀 모드에서는 즉시 감쇠 수렴하는 차이를 눈으로 확인",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "init_total": 100.0,
+      "judge_a_scores": [
+        5,
+        5,
+        4,
+        5,
+        5
+      ],
+      "judge_a_total": 96.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_b_total": 100.0,
+      "blind_avg": 98.0,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-C15"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-32",
+      "finalist_24": true,
+      "pro_arg": "딱딱한 CAD와 가지고 노는 디오라마 장난감을 가르는 결정적 차이가 스프링-댐퍼 탄성 손맛이다.",
+      "con_arg": "부족감쇠 진동이 과하면 벽 근처에서 미세하게 치수가 흔들려 정밀 배치를 방해한다.",
+      "mitigation": "물리적 판정 좌표(target)는 즉시 고정하고 시각 렌더링 메쉬에만 2차 스프링 감쇠(ζ=0.55/1.0 전환)를 입혀 정확도와 손맛을 양립한다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "post_total": 100.0,
+      "debate_delta_note": "+1.0 (판정 좌표·시각 스프링 분리로 결점 해결)",
+      "final_rank": 2
+    },
+    {
+      "id": "D01",
+      "track": "D",
+      "lens": "L3:감각결합",
+      "title": "희소 해시(Sparse Grid) & 인접 은면 제거(Face Culling) 복셀 디오라마 빌더",
+      "intent": "방 안에 나만의 픽셀 소품·선반·계단·화분·파티션을 레고처럼 쌓고 깎을 때 수천 개 큐브 때문에 브라우저가 느려지는 문제",
+      "mechanism": "Goxel식 희소 좌표 맵('x,y,z' -> color, layer)과 6방향 인접 복셀 은면 제거(내부 맞닿은 면 렌더링 생략)로 가시 면만 정렬·드로잉",
+      "observation": "복셀 500개를 적층해도 숨겨진 내부 면이 컬링되어 가시 폴리곤 수가 55% 이상 절감되고 60fps 궤도 회전이 유지되는지 확인",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "init_total": 100.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_a_total": 100.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_b_total": 100.0,
+      "blind_avg": 100.0,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-D13",
+        "RAW-D14"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-06",
+      "finalist_24": true,
+      "pro_arg": "복셀 디오라마 장난감이 끊기지 않고 돌아가려면 희소 좌표 저장과 인접 은면 제거(Face Culling)가 필수다.",
+      "con_arg": "복셀 크기가 너무 작으면 방 전체를 채우기 힘들고 너무 크면 투박하다.",
+      "mitigation": "20cm 표준 복셀 격자를 기본으로 쓰되 가구 스케일과 정확히 맞물리게 설계해 60fps와 조형미를 모두 잡는다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "post_total": 100.0,
+      "debate_delta_note": "0.0 (복셀 엔진 코어로 확정)",
+      "final_rank": 3
+    },
+    {
+      "id": "E01",
+      "track": "E",
+      "lens": "L6:타분야차용",
+      "title": "로봇청소기 주행 시뮬레이터(폭 40cm 통로 & 가구 하부 11~14cm 통과 맵)",
+      "intent": "가구를 다 들여놓은 뒤 로봇청소기가 침대 밑이나 의자 다리 사이에 끼어 청소 사각지대가 생기는 문제",
+      "mechanism": "eufy(10.2~11cm)·Narwal(13~14cm) 하부 통과 기준과 40cm 통로 폭 규칙을 적용해 지름 35cm 가상 로봇청소기가 방 바닥 격자를 주행하며 도달 가능 면적(%)을 색칠",
+      "observation": "낮은 프레임 침대(하부 8cm)와 다리형 침대(하부 15cm) 전환 시 로봇청소기 청소 커버리지(%)가 54%→86%로 뛰는지 즉시 관찰",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "init_total": 100.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_a_total": 100.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        4,
+        5
+      ],
+      "judge_b_total": 97.0,
+      "blind_avg": 98.5,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-E13"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-22",
+      "finalist_24": true,
+      "pro_arg": "로봇청소기 통과 여부는 현대 원룸·아파트 가구 배치에서 동선만큼이나 실질적인 구매·배치 기준이다.",
+      "con_arg": "로봇 모델마다 높이(10.2cm vs 14cm)가 달라 하나로 고정하면 오판할 수 있다.",
+      "mitigation": "슬림형(11cm)과 일반 스테이션형(14cm) 기준을 모두 지원하고 바닥 주행 애니메이션으로 통과/진입불가 구역을 눈으로 보여준다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "post_total": 100.0,
+      "debate_delta_note": "+0.5 (트랙 E 대표 기능 확정)",
+      "final_rank": 4
+    },
+    {
+      "id": "F01",
+      "track": "F",
+      "lens": "L2:단계제거",
+      "title": "바닥 평면 레이캐스팅 드래그 & 궤도 회전 자동 분리(무기즈모 CAD-Free 조작)",
+      "intent": "전문 3D CAD의 X/Y/Z 화살표 핸들 조작이 어려워 비전공자가 30초 만에 포기하는 진입장벽",
+      "mechanism": "가구·복셀 위에서 클릭 드래그하면 바닥 수평면(y=0) 교차점으로 즉시 이동하고, 빈 공간을 드래그하면 3D 궤도 회전(Orbit), 휠로 줌이 자동 전환",
+      "observation": "별도 이동 모드 전환 버튼 없이 가구는 바로 끌고 빈 배경은 바로 돌려 5초 안에 배치를 바꿀 수 있는지 확인",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "init_total": 98.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 98.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_b_total": 100.0,
+      "blind_avg": 99.0,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-F13"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-36",
+      "finalist_24": true,
+      "pro_arg": "별도 기즈모 축 선택 없이 '가구는 드래그 이동, 빈 곳은 3D 회전'으로 분리하는 것이 무CAD 사용성의 핵심이다.",
+      "con_arg": "복셀 브러시 모드일 때는 클릭이 복셀 적층과 가구 선택 중 무엇인지 헷갈릴 수 있다.",
+      "mitigation": "상단 모드 스위치('가구 배치 모드' vs '복셀 디오라마 모드')를 명확히 분리하고 우클릭 드래그는 언제나 카메라 회전으로 통일한다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "post_total": 100.0,
+      "debate_delta_note": "+1.5 (전체 조작계 표준으로 격상)",
+      "final_rank": 5
+    },
+    {
+      "id": "A01",
+      "track": "A",
+      "lens": "L5:실패역설계",
+      "title": "실효 동선 오라(Clearance Aura) & 여닫이 사분원 스윕 오버레이",
+      "intent": "침대·옷장·책상이 도면상 들어가지만 서랍·문을 여는 순간 막히는 실패 방지",
+      "mechanism": "가구 외곽에 주통로 90cm·보조 70cm·침대 측 60cm·소파-테이블 35~45cm 반투명 링과 80cm 문 0.50㎡ 사분원 스윕을 실시간 투영해 침범 시 황색·적색 경보 표시",
+      "observation": "옷장을 여닫이(90cm)에서 미닫이(60cm)로 토글할 때 침대 옆 통로 간섭 경고가 즉시 해제되고 가용 면적 +0.60㎡ 증가 수치가 뜨는지 관찰",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "init_total": 98.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 98.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        4,
+        5
+      ],
+      "judge_b_total": 97.0,
+      "blind_avg": 97.5,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-A13",
+        "RAW-A14"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-35",
+      "finalist_24": true,
+      "pro_arg": "침대·옷장 배치가 '도면상 들어감'과 '실제 문 열고 걸어다님'으로 갈리는 핵심 차이를 1초 만에 색과 숫자로 보여준다.",
+      "con_arg": "작은 원룸에서 모든 가구의 90cm 링을 한꺼번에 켜면 화면 전체가 겹쳐 시각적 소음이 심해진다.",
+      "mitigation": "상시에는 간섭 발생 구간과 선택 가구 오라만 강조하고 '전체 동선 링'은 토글로 분리해 시인성을 확보한다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "post_total": 98.0,
+      "debate_delta_note": "+1.0 (시각 과밀 해소로 판별성 만점 확정)",
+      "final_rank": 6
+    },
+    {
+      "id": "C01",
+      "track": "C",
+      "lens": "L4:극단제약",
+      "title": "임의 각도(0°~359°) 가구 회전용 2D/3D OBB 분리축 정리(SAT) 정밀 충돌기",
+      "intent": "코너에 대각선(예: 35°·45°)으로 의자·조명·소파를 돌렸을 때 AABB 박스가 비대해져 빈 공간인데도 충돌로 오판하는 문제",
+      "mechanism": "각 가구의 중심점·로컬 축·반폭으로 OBB를 정의하고 평면 4분리축(약 40~50 FLOPs) 및 높이 교차(3D 15축 등가)로 최소 침투 벡터(MTV)까지 정확히 계산",
+      "observation": "책상 옆 의자를 45° 회전해 모서리 가까이에 두었을 때 AABB 기준 오검 없이 실제 외곽선이 닿는 순간에만 적색 충돌과 밀어내기 벡터가 작동하는지 확인",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "init_total": 98.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 98.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "judge_b_total": 98.0,
+      "blind_avg": 98.0,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-C13",
+        "RAW-C14"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-04",
+      "finalist_24": true,
+      "pro_arg": "가구 각도를 자유롭게 조절할 때 AABB를 쓰면 45° 회전 의자가 허공에서 충돌 판정을 내리므로 OBB-SAT는 필수다.",
+      "con_arg": "3D 15축 전체를 모든 복셀까지 돌리면 연산량이 급증할 수 있다.",
+      "mitigation": "회전 가구끼리는 수평 OBB 4축 SAT + 수직 높이 구간 교차로 50 FLOPs급 초고속 정밀 판정을 수행한다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "post_total": 98.0,
+      "debate_delta_note": "+1.0 (회전 각도 조절 정확성 핵심)",
+      "final_rank": 7
+    },
+    {
+      "id": "D05",
+      "track": "D",
+      "lens": "L4:극단제약",
+      "title": "외부 CDN·텍스처 제로(0개) 순수 내장 3D 투영·셰이딩 엔진",
+      "intent": "사내망·오프라인 저장 파일·헤드리스 검증 환경에서 외부 Three.js CDN 차단 시 빈 화면이 뜨는 치명적 실패",
+      "mechanism": "원근(Perspective)·아이소메트릭(Orthographic) 행렬 변환, 법선 광량 셰이딩(Lambert + 태양광 + 주변광), 깊이 정렬 및 평면 그림자 투영을 단일 파일 순수 JS로 내장",
+      "observation": "네트워크 완전 차단(--self-contained) 상태에서 앱 실행 시 3D 방·가구·복셀·그림자가 100% 동일하게 렌더링되는지 검증",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "init_total": 98.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 98.0,
+      "judge_b_scores": [
+        4,
+        5,
+        5,
+        5,
+        4
+      ],
+      "judge_b_total": 92.0,
+      "blind_avg": 95.0,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-16",
+      "finalist_24": true,
+      "pro_arg": "외부 CDN 의존성을 완전히 끊어야 오프라인 저장·사내망·샌드박스 검증에서 100% 작동이 보장된다.",
+      "con_arg": "직접 구현한 3D 렌더러는 깊이 정렬 아티팩트가 생길 위험이 있다.",
+      "mitigation": "볼록 직육면체 은면 제거(Backface Culling)와 중심 깊이 정렬 + 바닥 그림자 레이어 선행 렌더링으로 아티팩트를 원천 차단한다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "post_total": 98.0,
+      "debate_delta_note": "+0.5 (무의존성 아키텍처 확정)",
+      "final_rank": 8
+    },
+    {
+      "id": "B02",
+      "track": "B",
+      "lens": "L5:실패역설계",
+      "title": "모니터·책상 직사광 눈부심(Glare) & KS A 3011 작업면 조도 판정기",
+      "intent": "창가나 서향 벽 맞은편에 책상을 두었다가 오후 저각도 직사광 눈부심으로 화면이 안 보이는 실패",
+      "mechanism": "태양 광선 벡터와 책상·모니터 법선 벡터 내적 및 창문 투영 교차를 계산해 KS A 3011 서재 작업면 권장(300~600lx) 대비 과도한 직사 현휘(>3,000lx) 발생 시간대를 경보",
+      "observation": "서향 창 방에서 오후 16시 슬라이더 이동 시 모니터 정면 배치에서 뜨던 '현휘 주의'가 책상을 90° 회전하면 사라지는지 관찰",
+      "init_scores": [
+        5,
+        5,
+        5,
+        4,
+        4
+      ],
+      "init_total": 95.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        4,
+        4
+      ],
+      "judge_a_total": 95.0,
+      "judge_b_scores": [
+        5,
+        5,
+        4,
+        4,
+        4
+      ],
+      "judge_b_total": 91.0,
+      "blind_avg": 93.0,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-B15"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-09",
+      "finalist_24": true,
+      "pro_arg": "재택근무·공부방에서 모니터 눈부심과 KS A 3011 책상 조도(300~600lx)는 체감 만족도를 좌우한다.",
+      "con_arg": "유리 투과율·커튼 유무 없이 절대 lux 수치를 단정하면 실제 조도계 측정값과 차이가 난다.",
+      "mitigation": "맑은 날 무차양 창문 기준 추정치임을 명시하고 직사 현휘 각도 판정과 조도 구간 등급을 함께 표기한다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        4,
+        4
+      ],
+      "post_total": 95.0,
+      "debate_delta_note": "+0.5 (현휘 각도+조도 결합 확정)",
+      "final_rank": 9
+    },
+    {
+      "id": "A10",
+      "track": "A",
+      "lens": "L2:단계제거",
+      "title": "벽면 자석 스냅(0cm/걸레받이 2cm) 및 마주보는 가구 간 최단 줄자선",
+      "intent": "마우스로 벽에 딱 붙이려다 미세하게 벽을 뚫거나 삐뚤어지는 조작 피로",
+      "mechanism": "벽 12cm 이내 접근 시 자석 스냅을 적용하고 선택 가구에서 4방위 인접 벽·가구까지 실시간 cm 치수선을 렌더링",
+      "observation": "침대를 벽 근처로 끌면 2cm 걸레받이 간격에 정확히 붙고 반대편 벽까지 잔여 cm 숫자가 선 위에 표시되는지 확인",
+      "init_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "init_total": 85.0,
+      "judge_a_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "judge_a_total": 85.0,
+      "judge_b_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "judge_b_total": 85.0,
+      "blind_avg": 85.0,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-A17"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-05",
+      "finalist_24": true,
+      "pro_arg": "벽면 자석 스냅과 실시간 잔여 cm 치수선이 없으면 마우스 배치가 삐뚤어져 동선 계산 자체가 부정확해진다.",
+      "con_arg": "자석 스냅이 너무 강하면 의도적으로 벽에서 10cm 띄워 커튼 공간을 두려 할 때 방해된다.",
+      "mitigation": "스냅 반경을 8cm로 좁히고 Shift 드래그 시 자유 미세 배치를 허용해 벽면 스냅과 커튼 여유를 모두 지원한다.",
+      "post_scores": [
+        5,
+        4,
+        5,
+        5,
+        4
+      ],
+      "post_total": 93.0,
+      "debate_delta_note": "+4.5 (조작 정확도 핵심 기반으로 격상)",
+      "final_rank": 10
+    }
+  ],
+  "finalists_24": [
+    {
+      "id": "A01",
+      "track": "A",
+      "lens": "L5:실패역설계",
+      "title": "실효 동선 오라(Clearance Aura) & 여닫이 사분원 스윕 오버레이",
+      "intent": "침대·옷장·책상이 도면상 들어가지만 서랍·문을 여는 순간 막히는 실패 방지",
+      "mechanism": "가구 외곽에 주통로 90cm·보조 70cm·침대 측 60cm·소파-테이블 35~45cm 반투명 링과 80cm 문 0.50㎡ 사분원 스윕을 실시간 투영해 침범 시 황색·적색 경보 표시",
+      "observation": "옷장을 여닫이(90cm)에서 미닫이(60cm)로 토글할 때 침대 옆 통로 간섭 경고가 즉시 해제되고 가용 면적 +0.60㎡ 증가 수치가 뜨는지 관찰",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "init_total": 98.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 98.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        4,
+        5
+      ],
+      "judge_b_total": 97.0,
+      "blind_avg": 97.5,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-A13",
+        "RAW-A14"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-35",
+      "finalist_24": true,
+      "pro_arg": "침대·옷장 배치가 '도면상 들어감'과 '실제 문 열고 걸어다님'으로 갈리는 핵심 차이를 1초 만에 색과 숫자로 보여준다.",
+      "con_arg": "작은 원룸에서 모든 가구의 90cm 링을 한꺼번에 켜면 화면 전체가 겹쳐 시각적 소음이 심해진다.",
+      "mitigation": "상시에는 간섭 발생 구간과 선택 가구 오라만 강조하고 '전체 동선 링'은 토글로 분리해 시인성을 확보한다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "post_total": 98.0,
+      "debate_delta_note": "+1.0 (시각 과밀 해소로 판별성 만점 확정)",
+      "final_rank": 6
+    },
+    {
+      "id": "A02",
+      "track": "A",
+      "lens": "L4:극단제약",
+      "title": "벽체 마감 오차(-3cm/벽)·걸레받이(2cm) 안전 마진 슬라이더",
+      "intent": "분양 평면도 치수만 믿고 딱 맞는 장롱을 샀다가 미장·걸레받이 두께 때문에 안 들어가는 사고 예방",
+      "mechanism": "입력한 방 가로·세로 내벽에서 벽당 2~5cm 마감 손실과 하부 걸레받이 2cm 오프셋을 차감한 유효 내경 박스를 점선으로 표시",
+      "observation": "360cm 방에 356cm 가구 조합 배치 시 명목 치수는 통과하지만 실측 안전 마진 모드에서 -2cm 간섭 적색 배지가 점등되는지 확인",
+      "init_scores": [
+        5,
+        5,
+        4,
+        5,
+        4
+      ],
+      "init_total": 94.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 98.0,
+      "judge_b_scores": [
+        4,
+        5,
+        4,
+        5,
+        4
+      ],
+      "judge_b_total": 88.0,
+      "blind_avg": 93.0,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-A15"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-07",
+      "finalist_24": true,
+      "pro_arg": "미장·걸레받이 오차(벽당 2~5cm)는 실무에서 반품 사고가 가장 잦은 지점이다.",
+      "con_arg": "비전공자가 자신의 방 미장 오차를 정확히 알기 어렵고 기본으로 켜두면 방이 좁아 보여 혼란스럽다.",
+      "mitigation": "기본값은 표준 걸레받이 2cm만 반영하고 '빡빡한 맞춤 경고(여유 5cm 미만)' 배지로 단순화한다.",
+      "post_scores": [
+        4,
+        5,
+        4,
+        5,
+        4
+      ],
+      "post_total": 88.0,
+      "debate_delta_note": "-2.0 (보조 안전장치로 통합)"
+    },
+    {
+      "id": "A03",
+      "track": "A",
+      "lens": "L1:순서역전",
+      "title": "한국 매트리스 명목 규격 vs 프레임 외형(+10~20cm) 이중 치수 스위치",
+      "intent": "퀸 매트리스(150×200cm)만 생각하고 주문했다가 헤드보드·프레임 외형(160~170×210cm) 때문에 방문이 안 닫히는 문제",
+      "mechanism": "S·SS·D·Q·K 프리셋 선택 시 매트리스 코어와 프레임 외형 치수를 분리 렌더링하고 발치 통로(70cm) 잔여 폭을 실시간 계산",
+      "observation": "300×330cm 침실에서 퀸 매트리스 기준 130cm이던 발치 여유가 프레임 포함 시 120cm로 줄고 방문 스윕과 겹치는지 즉시 확인",
+      "init_scores": [
+        4,
+        5,
+        5,
+        5,
+        3
+      ],
+      "init_total": 90.0,
+      "judge_a_scores": [
+        5,
+        5,
+        4,
+        5,
+        3
+      ],
+      "judge_a_total": 92.0,
+      "judge_b_scores": [
+        4,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_b_total": 87.0,
+      "blind_avg": 89.5,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-17",
+      "finalist_24": true,
+      "pro_arg": "국내 슈퍼싱글·퀸 매트리스와 프레임 외형 차이를 몰라 낭패 보는 일을 막는다.",
+      "con_arg": "별도 기능보다 가구 카탈로그 기본 치수에 프레임 포함/매트리스 단독 옵션을 넣으면 충분하다.",
+      "mitigation": "독립 주력 기능 대신 침대 카탈로그 속성 스위치로 흡수 병합한다.",
+      "post_scores": [
+        4,
+        5,
+        4,
+        5,
+        3
+      ],
+      "post_total": 86.0,
+      "debate_delta_note": "-2.0 (침대 카탈로그 옵션으로 흡수)"
+    },
+    {
+      "id": "A10",
+      "track": "A",
+      "lens": "L2:단계제거",
+      "title": "벽면 자석 스냅(0cm/걸레받이 2cm) 및 마주보는 가구 간 최단 줄자선",
+      "intent": "마우스로 벽에 딱 붙이려다 미세하게 벽을 뚫거나 삐뚤어지는 조작 피로",
+      "mechanism": "벽 12cm 이내 접근 시 자석 스냅을 적용하고 선택 가구에서 4방위 인접 벽·가구까지 실시간 cm 치수선을 렌더링",
+      "observation": "침대를 벽 근처로 끌면 2cm 걸레받이 간격에 정확히 붙고 반대편 벽까지 잔여 cm 숫자가 선 위에 표시되는지 확인",
+      "init_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "init_total": 85.0,
+      "judge_a_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "judge_a_total": 85.0,
+      "judge_b_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "judge_b_total": 85.0,
+      "blind_avg": 85.0,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-A17"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-05",
+      "finalist_24": true,
+      "pro_arg": "벽면 자석 스냅과 실시간 잔여 cm 치수선이 없으면 마우스 배치가 삐뚤어져 동선 계산 자체가 부정확해진다.",
+      "con_arg": "자석 스냅이 너무 강하면 의도적으로 벽에서 10cm 띄워 커튼 공간을 두려 할 때 방해된다.",
+      "mitigation": "스냅 반경을 8cm로 좁히고 Shift 드래그 시 자유 미세 배치를 허용해 벽면 스냅과 커튼 여유를 모두 지원한다.",
+      "post_scores": [
+        5,
+        4,
+        5,
+        5,
+        4
+      ],
+      "post_total": 93.0,
+      "debate_delta_note": "+4.5 (조작 정확도 핵심 기반으로 격상)",
+      "final_rank": 10
+    },
+    {
+      "id": "A09",
+      "track": "A",
+      "lens": "L1:순서역전",
+      "title": "남은 바닥 면적 예산 바(Footprint vs 실사용 점유율 %)",
+      "intent": "식탁(1.44㎡)처럼 바닥 면적은 작아도 의자 인출 포함 9.18㎡(6.4배)를 잡아먹는 착시 해소",
+      "mechanism": "상단 HUD에 순수 가구 바닥면적 합계(%)와 동선 포함 실점유 면적(%) 이중 게이지 바를 실시간 갱신",
+      "observation": "가구 추가 시 순수 면적 28%인데 실점유율이 72%를 넘으면 과밀 경고로 바뀌는지 관찰",
+      "init_scores": [
+        4,
+        5,
+        4,
+        5,
+        3
+      ],
+      "init_total": 86.0,
+      "judge_a_scores": [
+        4,
+        5,
+        4,
+        5,
+        3
+      ],
+      "judge_a_total": 86.0,
+      "judge_b_scores": [
+        4,
+        4,
+        4,
+        5,
+        3
+      ],
+      "judge_b_total": 81.0,
+      "blind_avg": 83.5,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-29",
+      "finalist_24": true,
+      "pro_arg": "순수 가구 면적(%)과 동선 포함 실점유 면적(%)의 괴리를 숫자 하나로 각인시킨다.",
+      "con_arg": "동선이 서로 겹치는 공용 통로는 단순 합산 시 100%를 넘을 수 있다.",
+      "mitigation": "방 바닥 격자 합집합(Union) 방식으로 실제 점유 격자 비율을 계산해 과대계상을 방지한다.",
+      "post_scores": [
+        4,
+        5,
+        4,
+        5,
+        3
+      ],
+      "post_total": 86.0,
+      "debate_delta_note": "0.0 (상단 HUD 점유율 게이지로 채택)"
+    },
+    {
+      "id": "B01",
+      "track": "B",
+      "lens": "L3:감각결합",
+      "title": "NOAA 천문 방정식 기반 절기·시간 슬라이더 & 실시간 창문 바닥 일조 투영",
+      "intent": "방 향(남·동·서·북)과 계절에 따라 햇빛이 책상·침대 어디까지 들어오는지 감으로만 추측하는 한계",
+      "mechanism": "Spencer(1971)/NOAA 수식으로 위도(서울 37.5° 기본)·월일(하지 76°~동지 29°)·시간별 고도·방위각을 계산해 창문 개구부를 통과한 햇빛 패치와 가구 그림자를 3D 바닥에 실시간 투영",
+      "observation": "남향 창에서 하지 정오(햇빛 깊이 약 0.52m)와 동지 정오(약 3.79m) 전환 시 방 안쪽 침대까지 양지 패치가 길게 뻗는지 눈으로 즉시 확인",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "init_total": 100.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_a_total": 100.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_b_total": 100.0,
+      "blind_avg": 100.0,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-B13",
+        "RAW-B14"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-10",
+      "finalist_24": true,
+      "pro_arg": "방 치수 입력 후 햇빛 각도를 조절해 양지·그림자를 눈으로 판정하라는 요청 핵심을 NOAA 정밀 수식으로 직결 해결한다.",
+      "con_arg": "위도·경도·균시차 입력칸을 전면에 늘어놓으면 전문 건축 툴처럼 복잡해 보인다.",
+      "mitigation": "기본값을 서울(북위 37.5°)로 고정하고 전면에는 '계절(하지·춘추분·동지)·시간 슬라이더·창문 방위' 3개만 노출한다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "post_total": 100.0,
+      "debate_delta_note": "0.0 (전체 1위 유지, 입력 UI 경량화)",
+      "final_rank": 1
+    },
+    {
+      "id": "B02",
+      "track": "B",
+      "lens": "L5:실패역설계",
+      "title": "모니터·책상 직사광 눈부심(Glare) & KS A 3011 작업면 조도 판정기",
+      "intent": "창가나 서향 벽 맞은편에 책상을 두었다가 오후 저각도 직사광 눈부심으로 화면이 안 보이는 실패",
+      "mechanism": "태양 광선 벡터와 책상·모니터 법선 벡터 내적 및 창문 투영 교차를 계산해 KS A 3011 서재 작업면 권장(300~600lx) 대비 과도한 직사 현휘(>3,000lx) 발생 시간대를 경보",
+      "observation": "서향 창 방에서 오후 16시 슬라이더 이동 시 모니터 정면 배치에서 뜨던 '현휘 주의'가 책상을 90° 회전하면 사라지는지 관찰",
+      "init_scores": [
+        5,
+        5,
+        5,
+        4,
+        4
+      ],
+      "init_total": 95.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        4,
+        4
+      ],
+      "judge_a_total": 95.0,
+      "judge_b_scores": [
+        5,
+        5,
+        4,
+        4,
+        4
+      ],
+      "judge_b_total": 91.0,
+      "blind_avg": 93.0,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-B15"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-09",
+      "finalist_24": true,
+      "pro_arg": "재택근무·공부방에서 모니터 눈부심과 KS A 3011 책상 조도(300~600lx)는 체감 만족도를 좌우한다.",
+      "con_arg": "유리 투과율·커튼 유무 없이 절대 lux 수치를 단정하면 실제 조도계 측정값과 차이가 난다.",
+      "mitigation": "맑은 날 무차양 창문 기준 추정치임을 명시하고 직사 현휘 각도 판정과 조도 구간 등급을 함께 표기한다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        4,
+        4
+      ],
+      "post_total": 95.0,
+      "debate_delta_note": "+0.5 (현휘 각도+조도 결합 확정)",
+      "final_rank": 9
+    },
+    {
+      "id": "B03",
+      "track": "B",
+      "lens": "L6:타분야차용",
+      "title": "온실 광합성 누적 일조(DLI) 차용 반려식물 생존 존(양지·반양지·음지) 맵",
+      "intent": "몬스테라·다육이 화분을 방 구석에 두었다가 광량 부족이나 직사광 화상으로 죽이는 문제",
+      "mechanism": "하루(06~19시) 30분 간격 태양 궤적을 적분해 바닥 격자별 직사 일조 시간과 추정 조도(직사 25,000+lx, 밝은 간접 10,000~25,000lx, 저광량 1,000~2,000lx)를 계산하고 화분 위치 적합도 판정",
+      "observation": "화분을 북쪽 구석에서 남향 창가 1.2m 지점으로 옮길 때 식물 상태 배지가 '음지 부족'에서 '몬스테라 최적(간접광)'으로 바뀌는지 확인",
+      "init_scores": [
+        4,
+        5,
+        5,
+        4,
+        5
+      ],
+      "init_total": 91.0,
+      "judge_a_scores": [
+        4,
+        5,
+        5,
+        4,
+        5
+      ],
+      "judge_a_total": 91.0,
+      "judge_b_scores": [
+        5,
+        4,
+        5,
+        4,
+        5
+      ],
+      "judge_b_total": 92.0,
+      "blind_avg": 91.5,
+      "wildcard_reason": "태양 궤적 적분을 실내 화분 생존 판정 장난감으로 연결",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-12",
+      "finalist_24": true,
+      "pro_arg": "햇빛 시뮬레이션을 반려식물 화분 자리 찾기 놀이에 연결해 비전공자 체감 재미가 매우 크다.",
+      "con_arg": "식물 광요구도 기준이 출처마다(저광량 상한 2,000lx vs 5,000lx) 달라 단일 임계값 단정은 위험하다.",
+      "mitigation": "일일 직사 시간과 간접광 범위를 함께 표기하고 출처 간 기준 차이를 리포트와 툴팁에 투명하게 병기한다.",
+      "post_scores": [
+        4,
+        5,
+        5,
+        4,
+        5
+      ],
+      "post_total": 91.0,
+      "debate_delta_note": "0.0 (식물 배치 피드백 채택)"
+    },
+    {
+      "id": "B11",
+      "track": "B",
+      "lens": "L2:단계제거",
+      "title": "24시간 태양 타임랩스 자동 재생 버튼(10초 만에 하루 일조 감상)",
+      "intent": "슬라이더를 손으로 계속 끌지 않고 가구 배치 후 하루 동안 그림자가 흐르는 모습을 감상하고 싶음",
+      "mechanism": "재생(Play) 클릭 시 06:00~20:00까지 태양 고도·방위·색온도가 연속 회전하며 그림자 시계가 도는 타임랩스 모드",
+      "observation": "타임랩스 클릭 후 10초 동안 해가 동→남→서로 이동하며 복셀·가구 그림자가 끊김 없이 회전하는지 관찰",
+      "init_scores": [
+        4,
+        4,
+        5,
+        5,
+        4
+      ],
+      "init_total": 87.0,
+      "judge_a_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "judge_a_total": 85.0,
+      "judge_b_scores": [
+        5,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_b_total": 93.0,
+      "blind_avg": 89.0,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-24",
+      "finalist_24": true,
+      "pro_arg": "24시간 타임랩스 재생은 만든 방을 감상하는 가장 직관적인 쇼케이스 기능이다.",
+      "con_arg": "단독 기술이라기보다 시간 슬라이더 자동 증가 기능이다.",
+      "mitigation": "시간 슬라이더 옆 재생(▶) 토글로 기본 탑재한다.",
+      "post_scores": [
+        4,
+        4,
+        5,
+        5,
+        4
+      ],
+      "post_total": 87.0,
+      "debate_delta_note": "0.0 (일조 컨트롤 기본 내장)"
+    },
+    {
+      "id": "C01",
+      "track": "C",
+      "lens": "L4:극단제약",
+      "title": "임의 각도(0°~359°) 가구 회전용 2D/3D OBB 분리축 정리(SAT) 정밀 충돌기",
+      "intent": "코너에 대각선(예: 35°·45°)으로 의자·조명·소파를 돌렸을 때 AABB 박스가 비대해져 빈 공간인데도 충돌로 오판하는 문제",
+      "mechanism": "각 가구의 중심점·로컬 축·반폭으로 OBB를 정의하고 평면 4분리축(약 40~50 FLOPs) 및 높이 교차(3D 15축 등가)로 최소 침투 벡터(MTV)까지 정확히 계산",
+      "observation": "책상 옆 의자를 45° 회전해 모서리 가까이에 두었을 때 AABB 기준 오검 없이 실제 외곽선이 닿는 순간에만 적색 충돌과 밀어내기 벡터가 작동하는지 확인",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "init_total": 98.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 98.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "judge_b_total": 98.0,
+      "blind_avg": 98.0,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-C13",
+        "RAW-C14"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-04",
+      "finalist_24": true,
+      "pro_arg": "가구 각도를 자유롭게 조절할 때 AABB를 쓰면 45° 회전 의자가 허공에서 충돌 판정을 내리므로 OBB-SAT는 필수다.",
+      "con_arg": "3D 15축 전체를 모든 복셀까지 돌리면 연산량이 급증할 수 있다.",
+      "mitigation": "회전 가구끼리는 수평 OBB 4축 SAT + 수직 높이 구간 교차로 50 FLOPs급 초고속 정밀 판정을 수행한다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "post_total": 98.0,
+      "debate_delta_note": "+1.0 (회전 각도 조절 정확성 핵심)",
+      "final_rank": 7
+    },
+    {
+      "id": "C02",
+      "track": "C",
+      "lens": "L3:감각결합",
+      "title": "2차 미분방정식 스프링-댐퍼(부족감쇠 ζ=0.55 vs 임계감쇠 ζ=1.0) 장난감 손맛 물리",
+      "intent": "일반 CAD처럼 가구가 마우스 좌표에 딱딱하게 달라붙어 '가지고 노는 디오라마 장난감'의 쾌감이 없는 문제",
+      "mechanism": "이동·회전·복셀 생성 목표값에 ÿ + 2ζωẏ + ω²y = ω²x 해석해를 적용해 장난감 모드(ζ=0.55 탄성 바운스)와 정밀 CAD 모드(ζ=1.0 오버슈트 0)를 전환",
+      "observation": "가구를 빠르게 드래그하거나 15° 회전할 때 장난감 모드에서는 쫀득하게 살짝 튕기며 자리 잡고 정밀 모드에서는 즉시 감쇠 수렴하는 차이를 눈으로 확인",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "init_total": 100.0,
+      "judge_a_scores": [
+        5,
+        5,
+        4,
+        5,
+        5
+      ],
+      "judge_a_total": 96.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_b_total": 100.0,
+      "blind_avg": 98.0,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-C15"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-32",
+      "finalist_24": true,
+      "pro_arg": "딱딱한 CAD와 가지고 노는 디오라마 장난감을 가르는 결정적 차이가 스프링-댐퍼 탄성 손맛이다.",
+      "con_arg": "부족감쇠 진동이 과하면 벽 근처에서 미세하게 치수가 흔들려 정밀 배치를 방해한다.",
+      "mitigation": "물리적 판정 좌표(target)는 즉시 고정하고 시각 렌더링 메쉬에만 2차 스프링 감쇠(ζ=0.55/1.0 전환)를 입혀 정확도와 손맛을 양립한다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "post_total": 100.0,
+      "debate_delta_note": "+1.0 (판정 좌표·시각 스프링 분리로 결점 해결)",
+      "final_rank": 2
+    },
+    {
+      "id": "C03",
+      "track": "C",
+      "lens": "L1:순서역전",
+      "title": "공중 드롭(Gravity Drop) & 바닥·가구 적층 반발계수 탄성 착지 실험",
+      "intent": "선반 위에 화분·램프·소품을 올릴 때 높이를 수동 입력하는 대신 위에서 툭 떨어뜨려 자연스럽게 얹히는지 보고 싶음",
+      "mechanism": "'공중 낙하 실험' 버튼이나 소품 배치 시 중력 가속도(g=9.8m/s²)와 반발계수(e=0.32)를 적용해 아래쪽 책상·선반 상판 높이에 자동 착지·바운스",
+      "observation": "책상 위 공중에 화분/복셀 소품을 놓고 드롭 실행 시 바닥(0cm)을 뚫지 않고 책상 상판(72cm) 위에 통통 튀며 정확히 얹히는지 관찰",
+      "init_scores": [
+        5,
+        4,
+        5,
+        5,
+        5
+      ],
+      "init_total": 95.0,
+      "judge_a_scores": [
+        4,
+        4,
+        5,
+        5,
+        5
+      ],
+      "judge_a_total": 89.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_b_total": 100.0,
+      "blind_avg": 94.5,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-14",
+      "finalist_24": true,
+      "pro_arg": "위에서 소품과 복셀을 툭 떨어뜨려 책상·침대 위에 통통 튀며 얹히는 중력 실험은 물리 자연스러움을 눈으로 바로 증명한다.",
+      "con_arg": "실수로 누르면 잘 맞춰둔 가구가 바닥으로 튕겨 흐트러질 우려가 있다.",
+      "mitigation": "바닥 가구는 지지면 위 수직 탄성 드롭만 수행해 수평 구도를 보존하고 언제든 원위치할 수 있게 설계한다.",
+      "post_scores": [
+        5,
+        4,
+        5,
+        5,
+        5
+      ],
+      "post_total": 95.0,
+      "debate_delta_note": "+0.5 (물리 드롭 쇼케이스 채택)"
+    },
+    {
+      "id": "C04",
+      "track": "C",
+      "lens": "L5:실패역설계",
+      "title": "최소 침투 벡터(MTV) 기반 벽·가구 간 부드러운 슬라이딩 밀어내기(Push-out)",
+      "intent": "가구가 벽 밖으로 삐져나가거나 다른 가구 속으로 파고들어 겹친 채 방치되는 버그",
+      "mechanism": "충돌 해결 모드 ON 시 SAT에서 구한 최소 침투 축 방향으로 가구를 자동 밀어내 벽 내측과 인접 가구 표면을 따라 부드럽게 미끄러지게 처리",
+      "observation": "침대를 벽 바깥쪽으로 강제로 드래그해도 벽면을 뚫지 않고 모서리를 따라 매끄럽게 슬라이딩하는지 확인",
+      "init_scores": [
+        4,
+        5,
+        5,
+        5,
+        3
+      ],
+      "init_total": 90.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        3
+      ],
+      "judge_a_total": 96.0,
+      "judge_b_scores": [
+        4,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_b_total": 87.0,
+      "blind_avg": 91.5,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-28",
+      "finalist_24": true,
+      "pro_arg": "최소 침투 벡터(MTV) 슬라이딩이 없으면 벽 근처 드래그가 뻑뻑하거나 벽을 뚫는다.",
+      "con_arg": "강제 밀어내기가 켜져 있으면 가구를 잠깐 겹쳐서 자리를 맞바꾸기 불편할 수 있다.",
+      "mitigation": "'충돌 자동 밀어내기(물리 벽)' 토글을 제공해 자유 겹침 배치와 물리 슬라이딩을 선택하게 한다.",
+      "post_scores": [
+        4,
+        5,
+        5,
+        5,
+        4
+      ],
+      "post_total": 92.0,
+      "debate_delta_note": "0.0 (C01 물리 응답 옵션으로 결합)"
+    },
+    {
+      "id": "D01",
+      "track": "D",
+      "lens": "L3:감각결합",
+      "title": "희소 해시(Sparse Grid) & 인접 은면 제거(Face Culling) 복셀 디오라마 빌더",
+      "intent": "방 안에 나만의 픽셀 소품·선반·계단·화분·파티션을 레고처럼 쌓고 깎을 때 수천 개 큐브 때문에 브라우저가 느려지는 문제",
+      "mechanism": "Goxel식 희소 좌표 맵('x,y,z' -> color, layer)과 6방향 인접 복셀 은면 제거(내부 맞닿은 면 렌더링 생략)로 가시 면만 정렬·드로잉",
+      "observation": "복셀 500개를 적층해도 숨겨진 내부 면이 컬링되어 가시 폴리곤 수가 55% 이상 절감되고 60fps 궤도 회전이 유지되는지 확인",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "init_total": 100.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_a_total": 100.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_b_total": 100.0,
+      "blind_avg": 100.0,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-D13",
+        "RAW-D14"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-06",
+      "finalist_24": true,
+      "pro_arg": "복셀 디오라마 장난감이 끊기지 않고 돌아가려면 희소 좌표 저장과 인접 은면 제거(Face Culling)가 필수다.",
+      "con_arg": "복셀 크기가 너무 작으면 방 전체를 채우기 힘들고 너무 크면 투박하다.",
+      "mitigation": "20cm 표준 복셀 격자를 기본으로 쓰되 가구 스케일과 정확히 맞물리게 설계해 60fps와 조형미를 모두 잡는다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "post_total": 100.0,
+      "debate_delta_note": "0.0 (복셀 엔진 코어로 확정)",
+      "final_rank": 3
+    },
+    {
+      "id": "D04",
+      "track": "D",
+      "lens": "L2:단계제거",
+      "title": "시점 연동 단면 벽 자동 숨김(Cutaway Dollhouse Wall Culling)",
+      "intent": "방 네 벽을 다 세우면 마우스로 돌려볼 때 앞쪽 벽이 방 내부 가구와 복셀을 가려 답답함",
+      "mechanism": "카메라 시선 벡터와 4개 벽 법선 벡터의 내적을 매 프레임 계산해 카메라를 등진 앞쪽 2개 벽은 얇은 바닥 턱만 남기고 자동 투과(돌하우스 컷어웨이)",
+      "observation": "마우스를 360° 궤도 회전할 때 항상 시야 앞쪽 벽이 자동으로 열리고 뒤쪽 두 벽과 창문만 남아 디오라마처럼 보이는지 확인",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "init_total": 98.0,
+      "judge_a_scores": [
+        5,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 93.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "judge_b_total": 98.0,
+      "blind_avg": 95.5,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-21",
+      "finalist_24": true,
+      "pro_arg": "앞벽 자동 숨김(Cutaway)이 없으면 작은 방을 마우스로 돌릴 때 매번 벽에 시야가 막힌다.",
+      "con_arg": "앞벽에 걸어둔 창문 위치를 놓칠 수 있다.",
+      "mitigation": "숨겨진 벽 바닥에 창문·문 개구부 프레임 가이드를 반투명 턱으로 남겨 방위와 개구부를 항상 인지하게 한다.",
+      "post_scores": [
+        5,
+        4,
+        5,
+        5,
+        4
+      ],
+      "post_total": 93.0,
+      "debate_delta_note": "-0.5 (기본 뷰포트 기능으로 탑재)"
+    },
+    {
+      "id": "D05",
+      "track": "D",
+      "lens": "L4:극단제약",
+      "title": "외부 CDN·텍스처 제로(0개) 순수 내장 3D 투영·셰이딩 엔진",
+      "intent": "사내망·오프라인 저장 파일·헤드리스 검증 환경에서 외부 Three.js CDN 차단 시 빈 화면이 뜨는 치명적 실패",
+      "mechanism": "원근(Perspective)·아이소메트릭(Orthographic) 행렬 변환, 법선 광량 셰이딩(Lambert + 태양광 + 주변광), 깊이 정렬 및 평면 그림자 투영을 단일 파일 순수 JS로 내장",
+      "observation": "네트워크 완전 차단(--self-contained) 상태에서 앱 실행 시 3D 방·가구·복셀·그림자가 100% 동일하게 렌더링되는지 검증",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "init_total": 98.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 98.0,
+      "judge_b_scores": [
+        4,
+        5,
+        5,
+        5,
+        4
+      ],
+      "judge_b_total": 92.0,
+      "blind_avg": 95.0,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-16",
+      "finalist_24": true,
+      "pro_arg": "외부 CDN 의존성을 완전히 끊어야 오프라인 저장·사내망·샌드박스 검증에서 100% 작동이 보장된다.",
+      "con_arg": "직접 구현한 3D 렌더러는 깊이 정렬 아티팩트가 생길 위험이 있다.",
+      "mitigation": "볼록 직육면체 은면 제거(Backface Culling)와 중심 깊이 정렬 + 바닥 그림자 레이어 선행 렌더링으로 아티팩트를 원천 차단한다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "post_total": 98.0,
+      "debate_delta_note": "+0.5 (무의존성 아키텍처 확정)",
+      "final_rank": 8
+    },
+    {
+      "id": "D02",
+      "track": "D",
+      "lens": "L6:타분야차용",
+      "title": "Townscaper 차용 문맥 반응형 자동 복셀 스타일링(화분·램프·책더미 원클릭 스탬프)",
+      "intent": "빈 복셀을 한 알씩 찍어 모양을 만드는 데 시간이 오래 걸려 초보자가 중도 포기하는 문제",
+      "mechanism": "Townscaper의 무목표 인접 규칙 원리를 차용해 바닥에 찍으면 러그 타일, 벽에 찍으면 선반 브래킷, 선반 위에 찍으면 책·화분·무드램프 복셀 묶음이 문맥에 맞게 자라나는 브러시 제공",
+      "observation": "스마트 복셀 스탬프로 벽면을 클릭하면 선반이, 그 위를 연속 클릭하면 알록달록한 미니 복셀 책과 식물이 자라나는지 관찰",
+      "init_scores": [
+        5,
+        4,
+        5,
+        5,
+        5
+      ],
+      "init_total": 95.0,
+      "judge_a_scores": [
+        4,
+        4,
+        5,
+        5,
+        5
+      ],
+      "judge_a_total": 89.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_b_total": 100.0,
+      "blind_avg": 94.5,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-D15"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-34",
+      "finalist_24": true,
+      "pro_arg": "한 칸씩 찍는 노가다 없이 클릭만으로 화분·책더미·무드램프 복셀이 자라나야 초보자도 10초 만에 디오라마를 꾸민다.",
+      "con_arg": "완전 자동 생성만 있으면 사용자가 원하는 색으로 직접 픽셀 아트를 그릴 자유도가 줄어든다.",
+      "mitigation": "'단일 컬러 블록 브러시'와 '문맥 스마트 스탬프(식물·책·램프·러그)' 두 모드를 나란히 제공한다.",
+      "post_scores": [
+        5,
+        4,
+        5,
+        5,
+        5
+      ],
+      "post_total": 95.0,
+      "debate_delta_note": "+0.5 (복셀 장난감 접근성 대폭 강화)"
+    },
+    {
+      "id": "E01",
+      "track": "E",
+      "lens": "L6:타분야차용",
+      "title": "로봇청소기 주행 시뮬레이터(폭 40cm 통로 & 가구 하부 11~14cm 통과 맵)",
+      "intent": "가구를 다 들여놓은 뒤 로봇청소기가 침대 밑이나 의자 다리 사이에 끼어 청소 사각지대가 생기는 문제",
+      "mechanism": "eufy(10.2~11cm)·Narwal(13~14cm) 하부 통과 기준과 40cm 통로 폭 규칙을 적용해 지름 35cm 가상 로봇청소기가 방 바닥 격자를 주행하며 도달 가능 면적(%)을 색칠",
+      "observation": "낮은 프레임 침대(하부 8cm)와 다리형 침대(하부 15cm) 전환 시 로봇청소기 청소 커버리지(%)가 54%→86%로 뛰는지 즉시 관찰",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "init_total": 100.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_a_total": 100.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        4,
+        5
+      ],
+      "judge_b_total": 97.0,
+      "blind_avg": 98.5,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-E13"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-22",
+      "finalist_24": true,
+      "pro_arg": "로봇청소기 통과 여부는 현대 원룸·아파트 가구 배치에서 동선만큼이나 실질적인 구매·배치 기준이다.",
+      "con_arg": "로봇 모델마다 높이(10.2cm vs 14cm)가 달라 하나로 고정하면 오판할 수 있다.",
+      "mitigation": "슬림형(11cm)과 일반 스테이션형(14cm) 기준을 모두 지원하고 바닥 주행 애니메이션으로 통과/진입불가 구역을 눈으로 보여준다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "post_total": 100.0,
+      "debate_delta_note": "+0.5 (트랙 E 대표 기능 확정)",
+      "final_rank": 4
+    },
+    {
+      "id": "E07",
+      "track": "E",
+      "lens": "L2:단계제거",
+      "title": "생활 환경 5종 진단 레이어(동선·일조·통풍·로봇청소·시야/음향) 원클릭 통합 성적표",
+      "intent": "여러 분야 지표를 각각 따로 켜고 확인하느라 현재 배치가 종합적으로 좋은지 한눈에 보기 어려움",
+      "mechanism": "우측 진단 패널에 동선·일조·물리충돌·통풍·청소 커버리지 5개 축 실시간 점수(0~100)와 종합 공간 등급을 상시 집계",
+      "observation": "가구를 한 번 옮길 때마다 5개 관련분야 점수가 동시에 재계산되어 어떤 분야가 개선·악화되었는지 즉시 대조",
+      "init_scores": [
+        5,
+        4,
+        5,
+        5,
+        4
+      ],
+      "init_total": 93.0,
+      "judge_a_scores": [
+        5,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 93.0,
+      "judge_b_scores": [
+        5,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_b_total": 93.0,
+      "blind_avg": 93.0,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-27",
+      "finalist_24": true,
+      "pro_arg": "5개 관련분야 점수를 한눈에 요약해 주어야 배치 변경 전후 득실을 즉시 비교할 수 있다.",
+      "con_arg": "가중치가 불투명하면 점수 숫자만 보고 왜 떨어졌는지 모른다.",
+      "mitigation": "각 점수 옆에 감점 원인('문 간섭 1건', '동지 일조 2.8h')을 직접 적어 설명 가능성을 확보한다.",
+      "post_scores": [
+        4,
+        4,
+        5,
+        5,
+        4
+      ],
+      "post_total": 87.0,
+      "debate_delta_note": "-1.5 (HUD 요약 바에 내장)"
+    },
+    {
+      "id": "E02",
+      "track": "E",
+      "lens": "L5:실패역설계",
+      "title": "창문↔방문 자연 맞통풍(Cross-Ventilation) 기류 유선 & 키 큰 가구 차폐 감지기",
+      "intent": "창문과 방문 사이에 키 큰 옷장·파티션을 세워 여름철 맞통풍 바람길이 막히는 실수",
+      "mechanism": "창문 중심에서 방문 중심을 잇는 기류 밴드 위에 높이 140cm 이상 가구가 교차하면 기류 차단율(%)과 우회 유선 파티클을 표시",
+      "observation": "높이 200cm 옷장을 창문-문 일직선상에서 옆 벽으로 옮기면 맞통풍 지수가 '차단(35%)'에서 '원활(92%)'로 회복되는지 확인",
+      "init_scores": [
+        4,
+        5,
+        5,
+        5,
+        4
+      ],
+      "init_total": 92.0,
+      "judge_a_scores": [
+        4,
+        5,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 92.0,
+      "judge_b_scores": [
+        4,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_b_total": 87.0,
+      "blind_avg": 89.5,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-15",
+      "finalist_24": true,
+      "pro_arg": "창문-방문 맞통풍 유선은 키 큰 옷장 배치 실수를 직관적으로 잡아준다.",
+      "con_arg": "단일 창문만 있는 원룸에서는 맞통풍보다 방문 개방 시 환기 경로가 중요하다.",
+      "mitigation": "창문과 방문 중심을 잇는 환기 유선을 기본 표시하고 고층 가구 차폐율을 함께 계산한다.",
+      "post_scores": [
+        4,
+        5,
+        5,
+        5,
+        4
+      ],
+      "post_total": 92.0,
+      "debate_delta_note": "0.0 (환기 진단 레이어로 채택)"
+    },
+    {
+      "id": "E12",
+      "track": "E",
+      "lens": "L2:단계제거",
+      "title": "1인 원룸·재택 데스크테리어·미니멀 침실·복셀 아틀리에 4종 시나리오 원클릭 비교",
+      "intent": "빈 방에서 시작하기 막막한 사용자가 대표 생활 시나리오 4가지를 즉시 불러와 변형하고 싶음",
+      "mechanism": "상단 시나리오 탭 클릭 한 번으로 치수·가구·복셀 소품·창문 향이 완성된 4종 데모 룸을 즉시 로드",
+      "observation": "4개 프리셋 전환 시 각각의 일조·동선·복셀 구성이 0.1초 내 오류 없이 교체되는지 확인",
+      "init_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "init_total": 85.0,
+      "judge_a_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "judge_a_total": 85.0,
+      "judge_b_scores": [
+        5,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_b_total": 93.0,
+      "blind_avg": 89.0,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-23",
+      "finalist_24": true,
+      "pro_arg": "4종 완성 시나리오 프리셋은 빈 화면 공포를 없애고 첫 10초 체험을 보장한다.",
+      "con_arg": "독창적 알고리즘이라기보다 초기 데이터 구성이다.",
+      "mitigation": "앱 상단 기본 시나리오 스위처로 탑재해 첫 행동 즉시 검증을 지원한다.",
+      "post_scores": [
+        4,
+        4,
+        5,
+        5,
+        4
+      ],
+      "post_total": 87.0,
+      "debate_delta_note": "0.0 (초기 온보딩 표준 탑재)"
+    },
+    {
+      "id": "F01",
+      "track": "F",
+      "lens": "L2:단계제거",
+      "title": "바닥 평면 레이캐스팅 드래그 & 궤도 회전 자동 분리(무기즈모 CAD-Free 조작)",
+      "intent": "전문 3D CAD의 X/Y/Z 화살표 핸들 조작이 어려워 비전공자가 30초 만에 포기하는 진입장벽",
+      "mechanism": "가구·복셀 위에서 클릭 드래그하면 바닥 수평면(y=0) 교차점으로 즉시 이동하고, 빈 공간을 드래그하면 3D 궤도 회전(Orbit), 휠로 줌이 자동 전환",
+      "observation": "별도 이동 모드 전환 버튼 없이 가구는 바로 끌고 빈 배경은 바로 돌려 5초 안에 배치를 바꿀 수 있는지 확인",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "init_total": 98.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 98.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_b_total": 100.0,
+      "blind_avg": 99.0,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-F13"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-36",
+      "finalist_24": true,
+      "pro_arg": "별도 기즈모 축 선택 없이 '가구는 드래그 이동, 빈 곳은 3D 회전'으로 분리하는 것이 무CAD 사용성의 핵심이다.",
+      "con_arg": "복셀 브러시 모드일 때는 클릭이 복셀 적층과 가구 선택 중 무엇인지 헷갈릴 수 있다.",
+      "mitigation": "상단 모드 스위치('가구 배치 모드' vs '복셀 디오라마 모드')를 명확히 분리하고 우클릭 드래그는 언제나 카메라 회전으로 통일한다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "post_total": 100.0,
+      "debate_delta_note": "+1.5 (전체 조작계 표준으로 격상)",
+      "final_rank": 5
+    },
+    {
+      "id": "F02",
+      "track": "F",
+      "lens": "L3:감각결합",
+      "title": "Web Audio API 무파일 절차적 폴리 사운드(목재 착지음·복셀 마림바·충돌 경고음)",
+      "intent": "외부 MP3 파일 로드 없이도 블록을 쌓고 가구를 놓을 때 장난감 같은 청각적 손맛 제공",
+      "mechanism": "AudioContext 오실레이터와 감쇠 엔벨로프로 가구 안착 시 저역 목재 탭음, 복셀 층 높이에 비례해 음정이 올라가는 펜타토닉 마림바음, 충돌 시 둔탁 버저음을 실시간 합성(음소거 토글 포함)",
+      "observation": "음소거 해제 후 복셀을 1층·2층·3층 위로 쌓을 때 도-레-미-솔-라 음계가 맑게 울리고 음소거 시 즉시 차단되는지 확인",
+      "init_scores": [
+        4,
+        5,
+        5,
+        5,
+        5
+      ],
+      "init_total": 94.0,
+      "judge_a_scores": [
+        4,
+        5,
+        4,
+        5,
+        5
+      ],
+      "judge_a_total": 90.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_b_total": 100.0,
+      "blind_avg": 95.0,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-30",
+      "finalist_24": true,
+      "pro_arg": "마림바 음계 복셀 적층음과 목재 착지음은 도메인 지식 없는 사용자에게 즉각적인 장난감 몰입감을 준다.",
+      "con_arg": "조용한 환경에서 갑자기 소리가 나면 당황할 수 있다.",
+      "mitigation": "브라우저 정책에 맞춰 첫 클릭 시 활성화하되 상단에 즉시 보이는 음소거(Mute) 토글을 둔다.",
+      "post_scores": [
+        4,
+        5,
+        5,
+        5,
+        5
+      ],
+      "post_total": 94.0,
+      "debate_delta_note": "0.0 (커트라인 10위 경합)"
+    },
+    {
+      "id": "F03",
+      "track": "F",
+      "lens": "L1:순서역전",
+      "title": "3D 투시(공간감) ↔ 아이소메트릭 디오라마(모형감) ↔ 2D 평면 치수(정밀 간격) 3뷰 즉시 전환",
+      "intent": "투시도만 보면 미니어처 감성은 좋지만 벽 간격 읽기가 어렵고, 2D 평면만 보면 답답함·천장감을 모름",
+      "mechanism": "단일 상태 모델 위에서 원근 투영(Perspective), 등각 직교 투영(Isometric 45°), 수직 탑뷰(2D Top Plan)를 버튼 하나로 전환",
+      "observation": "같은 가구 상태에서 3뷰 버튼을 번갈아 누를 때 좌표 오차 없이 투시 공간감과 평면 cm 치수선이 일치하는지 확인",
+      "init_scores": [
+        5,
+        4,
+        5,
+        5,
+        4
+      ],
+      "init_total": 93.0,
+      "judge_a_scores": [
+        5,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 93.0,
+      "judge_b_scores": [
+        5,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_b_total": 93.0,
+      "blind_avg": 93.0,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-02",
+      "finalist_24": true,
+      "pro_arg": "3D 투시·아이소메트릭·2D 탑뷰 전환이 있어야 공간감과 정밀 cm 치수를 둘 다 놓치지 않는다.",
+      "con_arg": "뷰 전환 시 카메라 각도가 급변하면 방향 감각을 잃기 쉽다.",
+      "mitigation": "방위표(N/E/S/W)를 바닥 모서리에 고정 표기해 어느 뷰에서도 창문 향을 즉시 식별하게 한다.",
+      "post_scores": [
+        5,
+        4,
+        5,
+        5,
+        4
+      ],
+      "post_total": 93.0,
+      "debate_delta_note": "-0.5 (뷰포트 기본 컨트롤 반영)"
+    }
+  ],
+  "all_72": [
+    {
+      "id": "A01",
+      "track": "A",
+      "lens": "L5:실패역설계",
+      "title": "실효 동선 오라(Clearance Aura) & 여닫이 사분원 스윕 오버레이",
+      "intent": "침대·옷장·책상이 도면상 들어가지만 서랍·문을 여는 순간 막히는 실패 방지",
+      "mechanism": "가구 외곽에 주통로 90cm·보조 70cm·침대 측 60cm·소파-테이블 35~45cm 반투명 링과 80cm 문 0.50㎡ 사분원 스윕을 실시간 투영해 침범 시 황색·적색 경보 표시",
+      "observation": "옷장을 여닫이(90cm)에서 미닫이(60cm)로 토글할 때 침대 옆 통로 간섭 경고가 즉시 해제되고 가용 면적 +0.60㎡ 증가 수치가 뜨는지 관찰",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "init_total": 98.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 98.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        4,
+        5
+      ],
+      "judge_b_total": 97.0,
+      "blind_avg": 97.5,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-A13",
+        "RAW-A14"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-35",
+      "finalist_24": true,
+      "pro_arg": "침대·옷장 배치가 '도면상 들어감'과 '실제 문 열고 걸어다님'으로 갈리는 핵심 차이를 1초 만에 색과 숫자로 보여준다.",
+      "con_arg": "작은 원룸에서 모든 가구의 90cm 링을 한꺼번에 켜면 화면 전체가 겹쳐 시각적 소음이 심해진다.",
+      "mitigation": "상시에는 간섭 발생 구간과 선택 가구 오라만 강조하고 '전체 동선 링'은 토글로 분리해 시인성을 확보한다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "post_total": 98.0,
+      "debate_delta_note": "+1.0 (시각 과밀 해소로 판별성 만점 확정)",
+      "final_rank": 6
+    },
+    {
+      "id": "A02",
+      "track": "A",
+      "lens": "L4:극단제약",
+      "title": "벽체 마감 오차(-3cm/벽)·걸레받이(2cm) 안전 마진 슬라이더",
+      "intent": "분양 평면도 치수만 믿고 딱 맞는 장롱을 샀다가 미장·걸레받이 두께 때문에 안 들어가는 사고 예방",
+      "mechanism": "입력한 방 가로·세로 내벽에서 벽당 2~5cm 마감 손실과 하부 걸레받이 2cm 오프셋을 차감한 유효 내경 박스를 점선으로 표시",
+      "observation": "360cm 방에 356cm 가구 조합 배치 시 명목 치수는 통과하지만 실측 안전 마진 모드에서 -2cm 간섭 적색 배지가 점등되는지 확인",
+      "init_scores": [
+        5,
+        5,
+        4,
+        5,
+        4
+      ],
+      "init_total": 94.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 98.0,
+      "judge_b_scores": [
+        4,
+        5,
+        4,
+        5,
+        4
+      ],
+      "judge_b_total": 88.0,
+      "blind_avg": 93.0,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-A15"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-07",
+      "finalist_24": true,
+      "pro_arg": "미장·걸레받이 오차(벽당 2~5cm)는 실무에서 반품 사고가 가장 잦은 지점이다.",
+      "con_arg": "비전공자가 자신의 방 미장 오차를 정확히 알기 어렵고 기본으로 켜두면 방이 좁아 보여 혼란스럽다.",
+      "mitigation": "기본값은 표준 걸레받이 2cm만 반영하고 '빡빡한 맞춤 경고(여유 5cm 미만)' 배지로 단순화한다.",
+      "post_scores": [
+        4,
+        5,
+        4,
+        5,
+        4
+      ],
+      "post_total": 88.0,
+      "debate_delta_note": "-2.0 (보조 안전장치로 통합)"
+    },
+    {
+      "id": "A03",
+      "track": "A",
+      "lens": "L1:순서역전",
+      "title": "한국 매트리스 명목 규격 vs 프레임 외형(+10~20cm) 이중 치수 스위치",
+      "intent": "퀸 매트리스(150×200cm)만 생각하고 주문했다가 헤드보드·프레임 외형(160~170×210cm) 때문에 방문이 안 닫히는 문제",
+      "mechanism": "S·SS·D·Q·K 프리셋 선택 시 매트리스 코어와 프레임 외형 치수를 분리 렌더링하고 발치 통로(70cm) 잔여 폭을 실시간 계산",
+      "observation": "300×330cm 침실에서 퀸 매트리스 기준 130cm이던 발치 여유가 프레임 포함 시 120cm로 줄고 방문 스윕과 겹치는지 즉시 확인",
+      "init_scores": [
+        4,
+        5,
+        5,
+        5,
+        3
+      ],
+      "init_total": 90.0,
+      "judge_a_scores": [
+        5,
+        5,
+        4,
+        5,
+        3
+      ],
+      "judge_a_total": 92.0,
+      "judge_b_scores": [
+        4,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_b_total": 87.0,
+      "blind_avg": 89.5,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-17",
+      "finalist_24": true,
+      "pro_arg": "국내 슈퍼싱글·퀸 매트리스와 프레임 외형 차이를 몰라 낭패 보는 일을 막는다.",
+      "con_arg": "별도 기능보다 가구 카탈로그 기본 치수에 프레임 포함/매트리스 단독 옵션을 넣으면 충분하다.",
+      "mitigation": "독립 주력 기능 대신 침대 카탈로그 속성 스위치로 흡수 병합한다.",
+      "post_scores": [
+        4,
+        5,
+        4,
+        5,
+        3
+      ],
+      "post_total": 86.0,
+      "debate_delta_note": "-2.0 (침대 카탈로그 옵션으로 흡수)"
+    },
+    {
+      "id": "A04",
+      "track": "A",
+      "lens": "L6:타분야차용",
+      "title": "창고 피킹 히트맵 차용 일일 동선 빈도 가중 병목 점수",
+      "intent": "하루 2번 지나는 침대 안쪽 70cm와 하루 40번 지나는 방문~책상 통로 70cm를 동일하게 취급하는 기존 플래너 한계",
+      "mechanism": "물류 창고 피킹 동선 가중치 원리를 변형해 방문-침대-책상-옷장 간 최단 격자 경로에 일일 통행 빈도 가중치를 곱해 협소 구간 감점 산출",
+      "observation": "책상을 방문 동선 한가운데 두었을 때 충돌이 0건이어도 동선 쾌적도 점수가 85점→58점으로 하락하는지 관찰",
+      "init_scores": [
+        4,
+        4,
+        4,
+        4,
+        5
+      ],
+      "init_total": 82.0,
+      "judge_a_scores": [
+        4,
+        4,
+        4,
+        4,
+        5
+      ],
+      "judge_a_total": 82.0,
+      "judge_b_scores": [
+        4,
+        4,
+        4,
+        4,
+        5
+      ],
+      "judge_b_total": 82.0,
+      "blind_avg": 82.0,
+      "wildcard_reason": "물류 피킹 빈도 가중치를 주거 동선에 이식한 독창 지표",
+      "merged_from": [
+        "RAW-A16"
+      ]
+    },
+    {
+      "id": "A05",
+      "track": "A",
+      "lens": "L2:단계제거",
+      "title": "원룸 평수(3평~8평)·한국 아파트 침실 원클릭 표준 템플릿",
+      "intent": "줄자로 방을 재기 전에도 내 방과 비슷한 한국 원룸·침실 규격에서 바로 실험 시작",
+      "mechanism": "전용 3.3평 원룸(300×360cm), 59㎡ 작은방(270×300cm), 84㎡ 안방(360×390cm) 프리셋 버튼으로 벽·창·문을 즉시 세팅",
+      "observation": "프리셋 클릭 1초 만에 벽체·창문·방문 스윕과 기본 가구 세트가 로드되어 치수 입력 단계 없이 바로 배치 실험 가능한지 확인",
+      "init_scores": [
+        4,
+        4,
+        4,
+        5,
+        3
+      ],
+      "init_total": 81.0,
+      "judge_a_scores": [
+        4,
+        4,
+        4,
+        5,
+        3
+      ],
+      "judge_a_total": 81.0,
+      "judge_b_scores": [
+        4,
+        4,
+        4,
+        5,
+        3
+      ],
+      "judge_b_total": 81.0,
+      "blind_avg": 81.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "A06",
+      "track": "A",
+      "lens": "L3:감각결합",
+      "title": "가구 세워 넣기(Tip-up 대각선 < 천장고) 반입 통과 검사기",
+      "intent": "바닥 면적엔 들어가지만 눕혀 반입한 키 큰 옷장을 일으켜 세울 때 대각선 길이가 천장고(230cm)에 걸리는 현상",
+      "mechanism": "가구 높이 H와 깊이 D의 대각선 sqrt(H^2+D^2)를 입력 천장고와 비교해 반입·기립 불가 시 상단 천장 경고 아이콘 표시",
+      "observation": "천장고 230cm 방에 높이 222cm·깊이 65cm 옷장(대각선 231.3cm) 배치 시 기립 간섭 경고가 뜨는지 확인",
+      "init_scores": [
+        3,
+        4,
+        5,
+        5,
+        5
+      ],
+      "init_total": 83.0,
+      "judge_a_scores": [
+        4,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 87.0,
+      "judge_b_scores": [
+        3,
+        4,
+        4,
+        5,
+        5
+      ],
+      "judge_b_total": 79.0,
+      "blind_avg": 83.0,
+      "wildcard_reason": "평면도에서 절대 안 보이는 천장 대각선 기립 조건 포착",
+      "merged_from": [],
+      "prelim_type": "wildcard_20pct",
+      "blind_code": "BLIND-25"
+    },
+    {
+      "id": "A07",
+      "track": "A",
+      "lens": "L5:실패역설계",
+      "title": "책상 의자 후퇴(90cm) 및 서랍 인출(50cm+입식 공간) 작동 볼륨 토글",
+      "intent": "닫힌 상태의 가구 상자만 보고 배치해 의자를 빼거나 서랍을 열 때 뒤쪽 침대에 부딪히는 문제",
+      "mechanism": "스페이스바 또는 '작동 반경 보기' 토글 시 의자 후퇴 실린더와 서랍·옷장 문 열림 박스를 애니메이션으로 펼쳐 간섭 검사",
+      "observation": "침대와 책상 간격이 75cm일 때 정지 상태는 통과지만 작동 반경 토글 시 의자 후퇴 영역이 15cm 겹침으로 표시되는지 확인",
+      "init_scores": [
+        4,
+        5,
+        4,
+        4,
+        4
+      ],
+      "init_total": 85.0,
+      "judge_a_scores": [
+        4,
+        5,
+        4,
+        4,
+        4
+      ],
+      "judge_a_total": 85.0,
+      "judge_b_scores": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "judge_b_total": 80.0,
+      "blind_avg": 82.5,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-33"
+    },
+    {
+      "id": "A08",
+      "track": "A",
+      "lens": "L4:극단제약",
+      "title": "휠체어·보행기 회전원(150×150cm / 120×120cm) 무장애 검증 링",
+      "intent": "고령 가족이나 일시적 목발·휠체어 사용 시 방 중앙 회전 공간 확보 여부 확인",
+      "mechanism": "DIN 18040 및 ADA 기준 지름 150cm 회전원 디스크를 드래그 가능한 검사 게이지로 제공",
+      "observation": "방 중앙 빈 공간에 150cm 디스크가 가구 충돌 없이 안착하는지 초록/빨강 색상으로 즉시 판별",
+      "init_scores": [
+        3,
+        5,
+        4,
+        5,
+        3
+      ],
+      "init_total": 80.0,
+      "judge_a_scores": [
+        4,
+        5,
+        4,
+        5,
+        3
+      ],
+      "judge_a_total": 86.0,
+      "judge_b_scores": [
+        3,
+        4,
+        4,
+        5,
+        3
+      ],
+      "judge_b_total": 75.0,
+      "blind_avg": 80.5,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "A09",
+      "track": "A",
+      "lens": "L1:순서역전",
+      "title": "남은 바닥 면적 예산 바(Footprint vs 실사용 점유율 %)",
+      "intent": "식탁(1.44㎡)처럼 바닥 면적은 작아도 의자 인출 포함 9.18㎡(6.4배)를 잡아먹는 착시 해소",
+      "mechanism": "상단 HUD에 순수 가구 바닥면적 합계(%)와 동선 포함 실점유 면적(%) 이중 게이지 바를 실시간 갱신",
+      "observation": "가구 추가 시 순수 면적 28%인데 실점유율이 72%를 넘으면 과밀 경고로 바뀌는지 관찰",
+      "init_scores": [
+        4,
+        5,
+        4,
+        5,
+        3
+      ],
+      "init_total": 86.0,
+      "judge_a_scores": [
+        4,
+        5,
+        4,
+        5,
+        3
+      ],
+      "judge_a_total": 86.0,
+      "judge_b_scores": [
+        4,
+        4,
+        4,
+        5,
+        3
+      ],
+      "judge_b_total": 81.0,
+      "blind_avg": 83.5,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-29",
+      "finalist_24": true,
+      "pro_arg": "순수 가구 면적(%)과 동선 포함 실점유 면적(%)의 괴리를 숫자 하나로 각인시킨다.",
+      "con_arg": "동선이 서로 겹치는 공용 통로는 단순 합산 시 100%를 넘을 수 있다.",
+      "mitigation": "방 바닥 격자 합집합(Union) 방식으로 실제 점유 격자 비율을 계산해 과대계상을 방지한다.",
+      "post_scores": [
+        4,
+        5,
+        4,
+        5,
+        3
+      ],
+      "post_total": 86.0,
+      "debate_delta_note": "0.0 (상단 HUD 점유율 게이지로 채택)"
+    },
+    {
+      "id": "A10",
+      "track": "A",
+      "lens": "L2:단계제거",
+      "title": "벽면 자석 스냅(0cm/걸레받이 2cm) 및 마주보는 가구 간 최단 줄자선",
+      "intent": "마우스로 벽에 딱 붙이려다 미세하게 벽을 뚫거나 삐뚤어지는 조작 피로",
+      "mechanism": "벽 12cm 이내 접근 시 자석 스냅을 적용하고 선택 가구에서 4방위 인접 벽·가구까지 실시간 cm 치수선을 렌더링",
+      "observation": "침대를 벽 근처로 끌면 2cm 걸레받이 간격에 정확히 붙고 반대편 벽까지 잔여 cm 숫자가 선 위에 표시되는지 확인",
+      "init_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "init_total": 85.0,
+      "judge_a_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "judge_a_total": 85.0,
+      "judge_b_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "judge_b_total": 85.0,
+      "blind_avg": 85.0,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-A17"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-05",
+      "finalist_24": true,
+      "pro_arg": "벽면 자석 스냅과 실시간 잔여 cm 치수선이 없으면 마우스 배치가 삐뚤어져 동선 계산 자체가 부정확해진다.",
+      "con_arg": "자석 스냅이 너무 강하면 의도적으로 벽에서 10cm 띄워 커튼 공간을 두려 할 때 방해된다.",
+      "mitigation": "스냅 반경을 8cm로 좁히고 Shift 드래그 시 자유 미세 배치를 허용해 벽면 스냅과 커튼 여유를 모두 지원한다.",
+      "post_scores": [
+        5,
+        4,
+        5,
+        5,
+        4
+      ],
+      "post_total": 93.0,
+      "debate_delta_note": "+4.5 (조작 정확도 핵심 기반으로 격상)",
+      "final_rank": 10
+    },
+    {
+      "id": "A11",
+      "track": "A",
+      "lens": "L3:감각결합",
+      "title": "창문 안여닫이(Inward Casement) 개폐 간섭 볼륨",
+      "intent": "유럽식 프로젝트·안여닫이 창 앞에 책상 모니터나 선반을 두어 창문을 못 여는 실수",
+      "mechanism": "창문 타입을 미서기/안여닫이로 전환해 안여닫이 선택 시 창틀 내측 스윕 영역과 가구 높이 교차를 판정",
+      "observation": "창문 바로 앞 높이 135cm 책장 배치 시 안여닫이 모드에서만 상부 간섭 경고가 발생하는지 확인",
+      "init_scores": [
+        3,
+        4,
+        4,
+        4,
+        3
+      ],
+      "init_total": 72.0,
+      "judge_a_scores": [
+        3,
+        4,
+        4,
+        4,
+        3
+      ],
+      "judge_a_total": 72.0,
+      "judge_b_scores": [
+        3,
+        4,
+        4,
+        4,
+        3
+      ],
+      "judge_b_total": 72.0,
+      "blind_avg": 72.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "A12",
+      "track": "A",
+      "lens": "L6:타분야차용",
+      "title": "인쇄 조판 그리드 차용 침실 비대칭 여백 자동 정렬기",
+      "intent": "좁은 방에서 침대 양옆에 어정쩡한 55cm 통로 두 개를 남겨 양쪽 다 불편해지는 배치 습관",
+      "mechanism": "MakeYourFlat의 비대칭 동선 원리를 적용해 침대를 한쪽 벽에 붙이고 사용 측에 90cm 단일 쾌적 통로를 몰아주는 원클릭 정렬",
+      "observation": "정렬 클릭 전 양측 55cm(주의 2건) 상태가 클릭 후 벽 측 2cm + 사용 측 108cm(쾌적 통과)로 즉시 전환되는지 확인",
+      "init_scores": [
+        4,
+        4,
+        4,
+        4,
+        3
+      ],
+      "init_total": 78.0,
+      "judge_a_scores": [
+        4,
+        4,
+        4,
+        4,
+        3
+      ],
+      "judge_a_total": 78.0,
+      "judge_b_scores": [
+        4,
+        4,
+        4,
+        4,
+        3
+      ],
+      "judge_b_total": 78.0,
+      "blind_avg": 78.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "B01",
+      "track": "B",
+      "lens": "L3:감각결합",
+      "title": "NOAA 천문 방정식 기반 절기·시간 슬라이더 & 실시간 창문 바닥 일조 투영",
+      "intent": "방 향(남·동·서·북)과 계절에 따라 햇빛이 책상·침대 어디까지 들어오는지 감으로만 추측하는 한계",
+      "mechanism": "Spencer(1971)/NOAA 수식으로 위도(서울 37.5° 기본)·월일(하지 76°~동지 29°)·시간별 고도·방위각을 계산해 창문 개구부를 통과한 햇빛 패치와 가구 그림자를 3D 바닥에 실시간 투영",
+      "observation": "남향 창에서 하지 정오(햇빛 깊이 약 0.52m)와 동지 정오(약 3.79m) 전환 시 방 안쪽 침대까지 양지 패치가 길게 뻗는지 눈으로 즉시 확인",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "init_total": 100.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_a_total": 100.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_b_total": 100.0,
+      "blind_avg": 100.0,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-B13",
+        "RAW-B14"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-10",
+      "finalist_24": true,
+      "pro_arg": "방 치수 입력 후 햇빛 각도를 조절해 양지·그림자를 눈으로 판정하라는 요청 핵심을 NOAA 정밀 수식으로 직결 해결한다.",
+      "con_arg": "위도·경도·균시차 입력칸을 전면에 늘어놓으면 전문 건축 툴처럼 복잡해 보인다.",
+      "mitigation": "기본값을 서울(북위 37.5°)로 고정하고 전면에는 '계절(하지·춘추분·동지)·시간 슬라이더·창문 방위' 3개만 노출한다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "post_total": 100.0,
+      "debate_delta_note": "0.0 (전체 1위 유지, 입력 UI 경량화)",
+      "final_rank": 1
+    },
+    {
+      "id": "B02",
+      "track": "B",
+      "lens": "L5:실패역설계",
+      "title": "모니터·책상 직사광 눈부심(Glare) & KS A 3011 작업면 조도 판정기",
+      "intent": "창가나 서향 벽 맞은편에 책상을 두었다가 오후 저각도 직사광 눈부심으로 화면이 안 보이는 실패",
+      "mechanism": "태양 광선 벡터와 책상·모니터 법선 벡터 내적 및 창문 투영 교차를 계산해 KS A 3011 서재 작업면 권장(300~600lx) 대비 과도한 직사 현휘(>3,000lx) 발생 시간대를 경보",
+      "observation": "서향 창 방에서 오후 16시 슬라이더 이동 시 모니터 정면 배치에서 뜨던 '현휘 주의'가 책상을 90° 회전하면 사라지는지 관찰",
+      "init_scores": [
+        5,
+        5,
+        5,
+        4,
+        4
+      ],
+      "init_total": 95.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        4,
+        4
+      ],
+      "judge_a_total": 95.0,
+      "judge_b_scores": [
+        5,
+        5,
+        4,
+        4,
+        4
+      ],
+      "judge_b_total": 91.0,
+      "blind_avg": 93.0,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-B15"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-09",
+      "finalist_24": true,
+      "pro_arg": "재택근무·공부방에서 모니터 눈부심과 KS A 3011 책상 조도(300~600lx)는 체감 만족도를 좌우한다.",
+      "con_arg": "유리 투과율·커튼 유무 없이 절대 lux 수치를 단정하면 실제 조도계 측정값과 차이가 난다.",
+      "mitigation": "맑은 날 무차양 창문 기준 추정치임을 명시하고 직사 현휘 각도 판정과 조도 구간 등급을 함께 표기한다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        4,
+        4
+      ],
+      "post_total": 95.0,
+      "debate_delta_note": "+0.5 (현휘 각도+조도 결합 확정)",
+      "final_rank": 9
+    },
+    {
+      "id": "B03",
+      "track": "B",
+      "lens": "L6:타분야차용",
+      "title": "온실 광합성 누적 일조(DLI) 차용 반려식물 생존 존(양지·반양지·음지) 맵",
+      "intent": "몬스테라·다육이 화분을 방 구석에 두었다가 광량 부족이나 직사광 화상으로 죽이는 문제",
+      "mechanism": "하루(06~19시) 30분 간격 태양 궤적을 적분해 바닥 격자별 직사 일조 시간과 추정 조도(직사 25,000+lx, 밝은 간접 10,000~25,000lx, 저광량 1,000~2,000lx)를 계산하고 화분 위치 적합도 판정",
+      "observation": "화분을 북쪽 구석에서 남향 창가 1.2m 지점으로 옮길 때 식물 상태 배지가 '음지 부족'에서 '몬스테라 최적(간접광)'으로 바뀌는지 확인",
+      "init_scores": [
+        4,
+        5,
+        5,
+        4,
+        5
+      ],
+      "init_total": 91.0,
+      "judge_a_scores": [
+        4,
+        5,
+        5,
+        4,
+        5
+      ],
+      "judge_a_total": 91.0,
+      "judge_b_scores": [
+        5,
+        4,
+        5,
+        4,
+        5
+      ],
+      "judge_b_total": 92.0,
+      "blind_avg": 91.5,
+      "wildcard_reason": "태양 궤적 적분을 실내 화분 생존 판정 장난감으로 연결",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-12",
+      "finalist_24": true,
+      "pro_arg": "햇빛 시뮬레이션을 반려식물 화분 자리 찾기 놀이에 연결해 비전공자 체감 재미가 매우 크다.",
+      "con_arg": "식물 광요구도 기준이 출처마다(저광량 상한 2,000lx vs 5,000lx) 달라 단일 임계값 단정은 위험하다.",
+      "mitigation": "일일 직사 시간과 간접광 범위를 함께 표기하고 출처 간 기준 차이를 리포트와 툴팁에 투명하게 병기한다.",
+      "post_scores": [
+        4,
+        5,
+        5,
+        4,
+        5
+      ],
+      "post_total": 91.0,
+      "debate_delta_note": "0.0 (식물 배치 피드백 채택)"
+    },
+    {
+      "id": "B04",
+      "track": "B",
+      "lens": "L1:순서역전",
+      "title": "아침 기상 햇빛 알람 역추적(침대 베개 일조 시각 계산기)",
+      "intent": "아침 7시 자연광을 받으며 깨고 싶은데 침대 머리를 어느 각도로 두어야 할지 모름",
+      "mechanism": "원하는 기상 시각(예: 07:30)을 입력하면 그 시각의 동남향 태양 광선이 닿는 바닥 골든 존을 먼저 하이라이트해 침대 배치를 유도",
+      "observation": "동향 창에서 07:30 기상 모드 클릭 시 베개 위치가 양지 패치 안에 들어오는 침대 회전각이 시각적으로 안내되는지 확인",
+      "init_scores": [
+        4,
+        4,
+        4,
+        5,
+        4
+      ],
+      "init_total": 83.0,
+      "judge_a_scores": [
+        4,
+        4,
+        4,
+        5,
+        4
+      ],
+      "judge_a_total": 83.0,
+      "judge_b_scores": [
+        4,
+        4,
+        4,
+        5,
+        4
+      ],
+      "judge_b_total": 83.0,
+      "blind_avg": 83.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "B05",
+      "track": "B",
+      "lens": "L3:감각결합",
+      "title": "시간대별 색온도(일출 골든아워·정오 주광·야간 무드등) 자동 라이팅 전환",
+      "intent": "낮 시간 그림자만 보이면 저녁·밤에 스탠드 조명을 켰을 때의 방 분위기를 알 수 없음",
+      "mechanism": "태양 고도가 0° 이하로 내려가면 자동으로 실내 무드 스탠드·모니터 간접광(2700K 따뜻한 주황빛) 점등 모드로 전환",
+      "observation": "시간 슬라이더를 12시→18시→22시로 끌 때 백색 주광→노을빛 긴 그림자→아늑한 야간 디오라마 조명으로 즉시 바뀌는지 관찰",
+      "init_scores": [
+        4,
+        4,
+        5,
+        5,
+        4
+      ],
+      "init_total": 87.0,
+      "judge_a_scores": [
+        4,
+        4,
+        4,
+        5,
+        4
+      ],
+      "judge_a_total": 83.0,
+      "judge_b_scores": [
+        5,
+        4,
+        5,
+        5,
+        5
+      ],
+      "judge_b_total": 95.0,
+      "blind_avg": 89.0,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-B16"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-20"
+    },
+    {
+      "id": "B06",
+      "track": "B",
+      "lens": "L4:극단제약",
+      "title": "북향·반지하 저조도 방 전용 반사광·밝은 러그 보정 시뮬레이션",
+      "intent": "직사광이 거의 안 드는 북향 방에서도 가구 색·배치로 어두움을 줄이고 싶은 니즈",
+      "mechanism": "창문 방위를 북향(0°)으로 두었을 때 천공 확산광(Diffuse Sky) 감쇠 모델과 밝은 바닥·벽 반사율 효과를 비교",
+      "observation": "북향 설정 시 직사 패치는 0㎡이지만 창가 1.5m 내 확산 조도 분포가 책상 작업 기준(300lx)을 충족하는지 수치로 확인",
+      "init_scores": [
+        3,
+        4,
+        4,
+        4,
+        4
+      ],
+      "init_total": 74.0,
+      "judge_a_scores": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "judge_a_total": 80.0,
+      "judge_b_scores": [
+        3,
+        4,
+        4,
+        4,
+        4
+      ],
+      "judge_b_total": 74.0,
+      "blind_avg": 77.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "B07",
+      "track": "B",
+      "lens": "L2:단계제거",
+      "title": "방위 나침반 다이얼(0°~359°) 드래그로 집 전체 향 즉시 회전",
+      "intent": "복잡한 경위도 숫자 대신 스마트폰 나침반으로 본 창문 향(남남동 160° 등)만 바로 돌려보고 싶음",
+      "mechanism": "창문 벽 방위각 슬라이더/다이얼 조작만으로 태양 방위와의 상대 각도를 즉시 재계산해 햇빛 입사각 갱신",
+      "observation": "정남향(180°)에서 남서향(225°)으로 다이얼을 돌리면 오후 15시 햇빛 패치가 방 대각선으로 회전하는지 확인",
+      "init_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "init_total": 85.0,
+      "judge_a_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "judge_a_total": 85.0,
+      "judge_b_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "judge_b_total": 85.0,
+      "blind_avg": 85.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "B08",
+      "track": "B",
+      "lens": "L5:실패역설계",
+      "title": "여름철 서향 열획득 경보 및 차양(Overhang)·블라인드 깊이 계산기",
+      "intent": "통창이 예뻐 보여 침대를 붙였다가 여름 오후 복사열로 냉방비가 급증하는 문제",
+      "mechanism": "Passive Solar 차양 공식 D = (gap + H_glass)/tan(alt)를 내장해 하지 고도에서 유리를 가리는 차양·블라인드 내려야 할 비율(%) 산출",
+      "observation": "하지 15시 서향 창에서 블라인드 60% 하강 토글 시 실내 직사 열획득 면적이 절반 이하로 줄어드는지 확인",
+      "init_scores": [
+        4,
+        5,
+        4,
+        4,
+        3
+      ],
+      "init_total": 83.0,
+      "judge_a_scores": [
+        4,
+        5,
+        4,
+        4,
+        3
+      ],
+      "judge_a_total": 83.0,
+      "judge_b_scores": [
+        3,
+        4,
+        4,
+        4,
+        3
+      ],
+      "judge_b_total": 72.0,
+      "blind_avg": 77.5,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "B09",
+      "track": "B",
+      "lens": "L1:순서역전",
+      "title": "연간 4절기(춘분·하지·추분·동지) 일조 궤적 동시 고스트 비교",
+      "intent": "날짜 슬라이더를 일일이 옮기지 않고 사계절 햇빛 범위를 한눈에 비교하고 싶음",
+      "mechanism": "동일 시각(예: 정오)의 하지·춘추분·동지 3개 햇빛 경계선을 바닥에 점선 등고선으로 동시 투영",
+      "observation": "사계절 등고선 토글 시 겨울에만 닿는 영역과 사계절 내내 그늘인 영역이 한 화면에서 분리되는지 확인",
+      "init_scores": [
+        4,
+        5,
+        4,
+        4,
+        4
+      ],
+      "init_total": 85.0,
+      "judge_a_scores": [
+        4,
+        5,
+        4,
+        4,
+        4
+      ],
+      "judge_a_total": 85.0,
+      "judge_b_scores": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "judge_b_total": 80.0,
+      "blind_avg": 82.5,
+      "wildcard_reason": "총점 대비 독창적 감각·시각 판별성이 뚜렷해 결선 검증 가치 보유",
+      "merged_from": [],
+      "prelim_type": "wildcard_20pct",
+      "blind_code": "BLIND-08"
+    },
+    {
+      "id": "B10",
+      "track": "B",
+      "lens": "L6:타분야차용",
+      "title": "사진 스튜디오 림라이트 차용 홈오피스 화상회의 역광 판별기",
+      "intent": "창문을 등지고 책상을 배치했다가 화상회의 웹캠 얼굴이 시꺼멓게 나오는 역광 사고",
+      "mechanism": "책상 의자 착석 방향과 창문 방향 사이 각도가 135°~180°(창문 등짐)이면 '웹캠 역광 경고', 0°~45°면 '자연 키라이트'로 판정",
+      "observation": "책상을 창문 등지기에서 창문 마주보기로 180° 돌릴 때 화상회의 조명 배지가 역광→정면광으로 바뀌는지 확인",
+      "init_scores": [
+        3,
+        4,
+        4,
+        5,
+        4
+      ],
+      "init_total": 77.0,
+      "judge_a_scores": [
+        3,
+        4,
+        4,
+        5,
+        4
+      ],
+      "judge_a_total": 77.0,
+      "judge_b_scores": [
+        4,
+        4,
+        4,
+        5,
+        4
+      ],
+      "judge_b_total": 83.0,
+      "blind_avg": 80.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "B11",
+      "track": "B",
+      "lens": "L2:단계제거",
+      "title": "24시간 태양 타임랩스 자동 재생 버튼(10초 만에 하루 일조 감상)",
+      "intent": "슬라이더를 손으로 계속 끌지 않고 가구 배치 후 하루 동안 그림자가 흐르는 모습을 감상하고 싶음",
+      "mechanism": "재생(Play) 클릭 시 06:00~20:00까지 태양 고도·방위·색온도가 연속 회전하며 그림자 시계가 도는 타임랩스 모드",
+      "observation": "타임랩스 클릭 후 10초 동안 해가 동→남→서로 이동하며 복셀·가구 그림자가 끊김 없이 회전하는지 관찰",
+      "init_scores": [
+        4,
+        4,
+        5,
+        5,
+        4
+      ],
+      "init_total": 87.0,
+      "judge_a_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "judge_a_total": 85.0,
+      "judge_b_scores": [
+        5,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_b_total": 93.0,
+      "blind_avg": 89.0,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-24",
+      "finalist_24": true,
+      "pro_arg": "24시간 타임랩스 재생은 만든 방을 감상하는 가장 직관적인 쇼케이스 기능이다.",
+      "con_arg": "단독 기술이라기보다 시간 슬라이더 자동 증가 기능이다.",
+      "mitigation": "시간 슬라이더 옆 재생(▶) 토글로 기본 탑재한다.",
+      "post_scores": [
+        4,
+        4,
+        5,
+        5,
+        4
+      ],
+      "post_total": 87.0,
+      "debate_delta_note": "0.0 (일조 컨트롤 기본 내장)"
+    },
+    {
+      "id": "B12",
+      "track": "B",
+      "lens": "L4:극단제약",
+      "title": "목재 가구·책장 자외선 변색 위험 누적 노출 경고",
+      "intent": "고가 원목 가구나 책 표지가 직사광에 매일 노출되어 변색되는 문제",
+      "mechanism": "일일 직사 노출 4시간 이상 구역에 놓인 책장·원목 가구에 자외선 노출 주의 태그 표시",
+      "observation": "원목 책장을 남향 창 바로 옆에서 안쪽 벽으로 옮기면 일일 직사 시간이 4.5h→0.5h로 감소하는지 확인",
+      "init_scores": [
+        3,
+        3,
+        4,
+        4,
+        3
+      ],
+      "init_total": 67.0,
+      "judge_a_scores": [
+        3,
+        3,
+        4,
+        4,
+        3
+      ],
+      "judge_a_total": 67.0,
+      "judge_b_scores": [
+        3,
+        3,
+        4,
+        4,
+        3
+      ],
+      "judge_b_total": 67.0,
+      "blind_avg": 67.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "C01",
+      "track": "C",
+      "lens": "L4:극단제약",
+      "title": "임의 각도(0°~359°) 가구 회전용 2D/3D OBB 분리축 정리(SAT) 정밀 충돌기",
+      "intent": "코너에 대각선(예: 35°·45°)으로 의자·조명·소파를 돌렸을 때 AABB 박스가 비대해져 빈 공간인데도 충돌로 오판하는 문제",
+      "mechanism": "각 가구의 중심점·로컬 축·반폭으로 OBB를 정의하고 평면 4분리축(약 40~50 FLOPs) 및 높이 교차(3D 15축 등가)로 최소 침투 벡터(MTV)까지 정확히 계산",
+      "observation": "책상 옆 의자를 45° 회전해 모서리 가까이에 두었을 때 AABB 기준 오검 없이 실제 외곽선이 닿는 순간에만 적색 충돌과 밀어내기 벡터가 작동하는지 확인",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "init_total": 98.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 98.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "judge_b_total": 98.0,
+      "blind_avg": 98.0,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-C13",
+        "RAW-C14"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-04",
+      "finalist_24": true,
+      "pro_arg": "가구 각도를 자유롭게 조절할 때 AABB를 쓰면 45° 회전 의자가 허공에서 충돌 판정을 내리므로 OBB-SAT는 필수다.",
+      "con_arg": "3D 15축 전체를 모든 복셀까지 돌리면 연산량이 급증할 수 있다.",
+      "mitigation": "회전 가구끼리는 수평 OBB 4축 SAT + 수직 높이 구간 교차로 50 FLOPs급 초고속 정밀 판정을 수행한다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "post_total": 98.0,
+      "debate_delta_note": "+1.0 (회전 각도 조절 정확성 핵심)",
+      "final_rank": 7
+    },
+    {
+      "id": "C02",
+      "track": "C",
+      "lens": "L3:감각결합",
+      "title": "2차 미분방정식 스프링-댐퍼(부족감쇠 ζ=0.55 vs 임계감쇠 ζ=1.0) 장난감 손맛 물리",
+      "intent": "일반 CAD처럼 가구가 마우스 좌표에 딱딱하게 달라붙어 '가지고 노는 디오라마 장난감'의 쾌감이 없는 문제",
+      "mechanism": "이동·회전·복셀 생성 목표값에 ÿ + 2ζωẏ + ω²y = ω²x 해석해를 적용해 장난감 모드(ζ=0.55 탄성 바운스)와 정밀 CAD 모드(ζ=1.0 오버슈트 0)를 전환",
+      "observation": "가구를 빠르게 드래그하거나 15° 회전할 때 장난감 모드에서는 쫀득하게 살짝 튕기며 자리 잡고 정밀 모드에서는 즉시 감쇠 수렴하는 차이를 눈으로 확인",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "init_total": 100.0,
+      "judge_a_scores": [
+        5,
+        5,
+        4,
+        5,
+        5
+      ],
+      "judge_a_total": 96.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_b_total": 100.0,
+      "blind_avg": 98.0,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-C15"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-32",
+      "finalist_24": true,
+      "pro_arg": "딱딱한 CAD와 가지고 노는 디오라마 장난감을 가르는 결정적 차이가 스프링-댐퍼 탄성 손맛이다.",
+      "con_arg": "부족감쇠 진동이 과하면 벽 근처에서 미세하게 치수가 흔들려 정밀 배치를 방해한다.",
+      "mitigation": "물리적 판정 좌표(target)는 즉시 고정하고 시각 렌더링 메쉬에만 2차 스프링 감쇠(ζ=0.55/1.0 전환)를 입혀 정확도와 손맛을 양립한다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "post_total": 100.0,
+      "debate_delta_note": "+1.0 (판정 좌표·시각 스프링 분리로 결점 해결)",
+      "final_rank": 2
+    },
+    {
+      "id": "C03",
+      "track": "C",
+      "lens": "L1:순서역전",
+      "title": "공중 드롭(Gravity Drop) & 바닥·가구 적층 반발계수 탄성 착지 실험",
+      "intent": "선반 위에 화분·램프·소품을 올릴 때 높이를 수동 입력하는 대신 위에서 툭 떨어뜨려 자연스럽게 얹히는지 보고 싶음",
+      "mechanism": "'공중 낙하 실험' 버튼이나 소품 배치 시 중력 가속도(g=9.8m/s²)와 반발계수(e=0.32)를 적용해 아래쪽 책상·선반 상판 높이에 자동 착지·바운스",
+      "observation": "책상 위 공중에 화분/복셀 소품을 놓고 드롭 실행 시 바닥(0cm)을 뚫지 않고 책상 상판(72cm) 위에 통통 튀며 정확히 얹히는지 관찰",
+      "init_scores": [
+        5,
+        4,
+        5,
+        5,
+        5
+      ],
+      "init_total": 95.0,
+      "judge_a_scores": [
+        4,
+        4,
+        5,
+        5,
+        5
+      ],
+      "judge_a_total": 89.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_b_total": 100.0,
+      "blind_avg": 94.5,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-14",
+      "finalist_24": true,
+      "pro_arg": "위에서 소품과 복셀을 툭 떨어뜨려 책상·침대 위에 통통 튀며 얹히는 중력 실험은 물리 자연스러움을 눈으로 바로 증명한다.",
+      "con_arg": "실수로 누르면 잘 맞춰둔 가구가 바닥으로 튕겨 흐트러질 우려가 있다.",
+      "mitigation": "바닥 가구는 지지면 위 수직 탄성 드롭만 수행해 수평 구도를 보존하고 언제든 원위치할 수 있게 설계한다.",
+      "post_scores": [
+        5,
+        4,
+        5,
+        5,
+        5
+      ],
+      "post_total": 95.0,
+      "debate_delta_note": "+0.5 (물리 드롭 쇼케이스 채택)"
+    },
+    {
+      "id": "C04",
+      "track": "C",
+      "lens": "L5:실패역설계",
+      "title": "최소 침투 벡터(MTV) 기반 벽·가구 간 부드러운 슬라이딩 밀어내기(Push-out)",
+      "intent": "가구가 벽 밖으로 삐져나가거나 다른 가구 속으로 파고들어 겹친 채 방치되는 버그",
+      "mechanism": "충돌 해결 모드 ON 시 SAT에서 구한 최소 침투 축 방향으로 가구를 자동 밀어내 벽 내측과 인접 가구 표면을 따라 부드럽게 미끄러지게 처리",
+      "observation": "침대를 벽 바깥쪽으로 강제로 드래그해도 벽면을 뚫지 않고 모서리를 따라 매끄럽게 슬라이딩하는지 확인",
+      "init_scores": [
+        4,
+        5,
+        5,
+        5,
+        3
+      ],
+      "init_total": 90.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        3
+      ],
+      "judge_a_total": 96.0,
+      "judge_b_scores": [
+        4,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_b_total": 87.0,
+      "blind_avg": 91.5,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-28",
+      "finalist_24": true,
+      "pro_arg": "최소 침투 벡터(MTV) 슬라이딩이 없으면 벽 근처 드래그가 뻑뻑하거나 벽을 뚫는다.",
+      "con_arg": "강제 밀어내기가 켜져 있으면 가구를 잠깐 겹쳐서 자리를 맞바꾸기 불편할 수 있다.",
+      "mitigation": "'충돌 자동 밀어내기(물리 벽)' 토글을 제공해 자유 겹침 배치와 물리 슬라이딩을 선택하게 한다.",
+      "post_scores": [
+        4,
+        5,
+        5,
+        5,
+        4
+      ],
+      "post_total": 92.0,
+      "debate_delta_note": "0.0 (C01 물리 응답 옵션으로 결합)"
+    },
+    {
+      "id": "C05",
+      "track": "C",
+      "lens": "L6:타분야차용",
+      "title": "내진 공학 무게중심 투영 차용 키 큰 책장 전도 위험(Tip-over) 경보기",
+      "intent": "폭이 좁고 키가 큰 책장 상단에 무거운 복셀·소품을 잔뜩 올렸을 때 앞으로 넘어질 위험",
+      "mechanism": "가구 기저면 깊이(D) 대비 높이(H) 세장비(H/D > 3.0)와 상부 적재 질량 중심을 계산해 벽 고정 브래킷 필요 경고를 표시",
+      "observation": "깊이 28cm·높이 180cm 책장(세장비 6.4) 상단에 소품을 적층하면 전도 주의 아이콘이 점등되는지 확인",
+      "init_scores": [
+        3,
+        4,
+        4,
+        4,
+        4
+      ],
+      "init_total": 74.0,
+      "judge_a_scores": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "judge_a_total": 80.0,
+      "judge_b_scores": [
+        3,
+        4,
+        4,
+        4,
+        4
+      ],
+      "judge_b_total": 74.0,
+      "blind_avg": 77.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "C06",
+      "track": "C",
+      "lens": "L2:단계제거",
+      "title": "1° 미세 각도 슬라이더 + 15°/45°/90° 퀵 회전 칩 + Q/E 키보드 단축 회전",
+      "intent": "마우스 기즈모만으로는 정확한 30°·45° 코너 각도와 90° 직교 회전을 동시에 쓰기 번거로움",
+      "mechanism": "선택 가구 패널에 0°~359° 연속 슬라이더, ±15°·±45°·90° 스냅 버튼, 키보드 Q/E 즉시 회전을 모두 연동",
+      "observation": "안락의자 선택 후 Q/E 키와 45° 버튼을 누를 때 각도 숫자와 3D 메쉬·동선 링·그림자가 동시에 회전하는지 확인",
+      "init_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "init_total": 85.0,
+      "judge_a_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "judge_a_total": 85.0,
+      "judge_b_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "judge_b_total": 85.0,
+      "blind_avg": 85.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "C07",
+      "track": "C",
+      "lens": "L3:감각결합",
+      "title": "흔들기 테스트(Shake Diorama) 미니어처 지진·충격 물리 장난감 모드",
+      "intent": "배치한 방을 스노우볼이나 미니어처 상자처럼 살짝 흔들어 물리 반응의 생동감을 즐기고 싶음",
+      "mechanism": "디오라마 흔들기 클릭 시 방 전체에 짧은 수평 임펄스를 가해 소품·복셀 블록과 스프링 감쇠 가구가 미세하게 흔들렸다 복원되는 연출",
+      "observation": "흔들기 버튼 클릭 후 가구 배치가 망가지지 않으면서 1.5초간 탄성 진동 후 원래 좌표로 정밀 복귀하는지 확인",
+      "init_scores": [
+        4,
+        3,
+        5,
+        5,
+        5
+      ],
+      "init_total": 84.0,
+      "judge_a_scores": [
+        3,
+        3,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 76.0,
+      "judge_b_scores": [
+        5,
+        4,
+        5,
+        5,
+        5
+      ],
+      "judge_b_total": 95.0,
+      "blind_avg": 85.5,
+      "wildcard_reason": "물리 엔진 작동 여부를 1초 만에 체감시키는 디오라마 장난감 연출",
+      "merged_from": [],
+      "prelim_type": "wildcard_20pct",
+      "blind_code": "BLIND-11"
+    },
+    {
+      "id": "C08",
+      "track": "C",
+      "lens": "L4:극단제약",
+      "title": "고정 델타타임(dt ≤ 1/60s 클램핑) 수치 적분 폭주 방지 안전장치",
+      "intent": "브라우저 탭 전환 후 복귀 시 프레임 간격(dt)이 커져 스프링·낙하 물리가 화면 밖으로 튕겨 나가는 고질적 웹 물리 버그",
+      "mechanism": "requestAnimationFrame 루프에서 dt = Math.min(rawDt, 0.033) 클램핑 및 서브스텝 적분을 강제 적용",
+      "observation": "인위적으로 500ms 지연 스텝을 주입해도 가구 좌표가 NaN이나 방 외부로 발산하지 않는지 단위 테스트로 검증",
+      "init_scores": [
+        4,
+        5,
+        5,
+        5,
+        3
+      ],
+      "init_total": 90.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        3
+      ],
+      "judge_a_total": 96.0,
+      "judge_b_scores": [
+        4,
+        4,
+        4,
+        5,
+        3
+      ],
+      "judge_b_total": 81.0,
+      "blind_avg": 88.5,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-26"
+    },
+    {
+      "id": "C09",
+      "track": "C",
+      "lens": "L1:순서역전",
+      "title": "충돌 시 반투명 엑스레이 고스트 분리 및 원상복귀 스냅백",
+      "intent": "드래그 도중 가구가 겹쳤을 때 아래에 깔린 작은 소품이 가려져 안 보이는 문제",
+      "mechanism": "충돌 상태인 두 객체의 불투명도를 즉시 65% 반투명 적색 셰이딩으로 낮추어 겹침 깊이를 투시",
+      "observation": "침대 위로 협탁을 겹쳐 끌면 두 가구가 반투명 적색으로 투시되고 침투 깊이(cm)가 표시되는지 확인",
+      "init_scores": [
+        4,
+        4,
+        4,
+        5,
+        3
+      ],
+      "init_total": 81.0,
+      "judge_a_scores": [
+        4,
+        4,
+        4,
+        5,
+        3
+      ],
+      "judge_a_total": 81.0,
+      "judge_b_scores": [
+        4,
+        4,
+        4,
+        5,
+        3
+      ],
+      "judge_b_total": 81.0,
+      "blind_avg": 81.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "C10",
+      "track": "C",
+      "lens": "L5:실패역설계",
+      "title": "하부 공간 통과형(책상 다리 아래 서랍장·의자 수납) 다층 높이 충돌 예외 처리",
+      "intent": "2D 평면 충돌만 쓰면 책상 상판 아래로 의자나 이동식 서랍장을 밀어 넣는 정상 수납까지 충돌로 막히는 문제",
+      "mechanism": "가구별 수직 구간 [z_min, z_max] 및 상판 하부 개방 높이(clearanceUnder)를 함께 검사해 낮은 의자·로봇청소기가 상판 아래로 진입 허용",
+      "observation": "높이 72cm 책상(하부 유효 68cm) 아래로 좌판 45cm 의자나 58cm 서랍장을 밀어 넣을 때 정당한 수납으로 판정되는지 확인",
+      "init_scores": [
+        4,
+        5,
+        5,
+        4,
+        4
+      ],
+      "init_total": 89.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        4,
+        4
+      ],
+      "judge_a_total": 95.0,
+      "judge_b_scores": [
+        4,
+        4,
+        5,
+        4,
+        4
+      ],
+      "judge_b_total": 84.0,
+      "blind_avg": 89.5,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "C11",
+      "track": "C",
+      "lens": "L6:타분야차용",
+      "title": "당구 쿠션 반사 차용 장난감 공 굴리기 동선 개통 물리 실험",
+      "intent": "눈으로 선만 보는 대신 작은 물리 공을 방문에서 굴려 방 안 구석까지 막힘없이 통하는지 시험",
+      "mechanism": "방문 입구에서 반지름 18cm 테스트 볼을 발사해 가구 OBB 벽면에 탄성 반사하며 주행 궤적을 남김",
+      "observation": "통로가 좁아 막힌 배치에서는 공이 중간에 갇히고, 통로 확보 후에는 창가까지 도달하는지 확인",
+      "init_scores": [
+        3,
+        3,
+        4,
+        4,
+        5
+      ],
+      "init_total": 71.0,
+      "judge_a_scores": [
+        3,
+        3,
+        4,
+        4,
+        5
+      ],
+      "judge_a_total": 71.0,
+      "judge_b_scores": [
+        4,
+        3,
+        4,
+        4,
+        5
+      ],
+      "judge_b_total": 77.0,
+      "blind_avg": 74.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "C12",
+      "track": "C",
+      "lens": "L2:단계제거",
+      "title": "전체 가구 일괄 바닥 정렬 & 벽 경계 밖 이탈 객체 자동 회수 버튼",
+      "intent": "방 크기를 큰 방(400cm)에서 작은 방(260cm)으로 줄였을 때 가구가 벽 밖에 고립되는 문제",
+      "mechanism": "방 치수 축소 시 새 내벽 경계로 모든 가구 중심 좌표를 즉시 클램핑해 방 안으로 안전 회수",
+      "observation": "방 가로를 400cm→250cm로 줄이는 즉시 우측 끝 책상이 새 우측 벽 안쪽으로 자동 수납되는지 확인",
+      "init_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "init_total": 85.0,
+      "judge_a_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "judge_a_total": 85.0,
+      "judge_b_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "judge_b_total": 85.0,
+      "blind_avg": 85.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "D01",
+      "track": "D",
+      "lens": "L3:감각결합",
+      "title": "희소 해시(Sparse Grid) & 인접 은면 제거(Face Culling) 복셀 디오라마 빌더",
+      "intent": "방 안에 나만의 픽셀 소품·선반·계단·화분·파티션을 레고처럼 쌓고 깎을 때 수천 개 큐브 때문에 브라우저가 느려지는 문제",
+      "mechanism": "Goxel식 희소 좌표 맵('x,y,z' -> color, layer)과 6방향 인접 복셀 은면 제거(내부 맞닿은 면 렌더링 생략)로 가시 면만 정렬·드로잉",
+      "observation": "복셀 500개를 적층해도 숨겨진 내부 면이 컬링되어 가시 폴리곤 수가 55% 이상 절감되고 60fps 궤도 회전이 유지되는지 확인",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "init_total": 100.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_a_total": 100.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_b_total": 100.0,
+      "blind_avg": 100.0,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-D13",
+        "RAW-D14"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-06",
+      "finalist_24": true,
+      "pro_arg": "복셀 디오라마 장난감이 끊기지 않고 돌아가려면 희소 좌표 저장과 인접 은면 제거(Face Culling)가 필수다.",
+      "con_arg": "복셀 크기가 너무 작으면 방 전체를 채우기 힘들고 너무 크면 투박하다.",
+      "mitigation": "20cm 표준 복셀 격자를 기본으로 쓰되 가구 스케일과 정확히 맞물리게 설계해 60fps와 조형미를 모두 잡는다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "post_total": 100.0,
+      "debate_delta_note": "0.0 (복셀 엔진 코어로 확정)",
+      "final_rank": 3
+    },
+    {
+      "id": "D02",
+      "track": "D",
+      "lens": "L6:타분야차용",
+      "title": "Townscaper 차용 문맥 반응형 자동 복셀 스타일링(화분·램프·책더미 원클릭 스탬프)",
+      "intent": "빈 복셀을 한 알씩 찍어 모양을 만드는 데 시간이 오래 걸려 초보자가 중도 포기하는 문제",
+      "mechanism": "Townscaper의 무목표 인접 규칙 원리를 차용해 바닥에 찍으면 러그 타일, 벽에 찍으면 선반 브래킷, 선반 위에 찍으면 책·화분·무드램프 복셀 묶음이 문맥에 맞게 자라나는 브러시 제공",
+      "observation": "스마트 복셀 스탬프로 벽면을 클릭하면 선반이, 그 위를 연속 클릭하면 알록달록한 미니 복셀 책과 식물이 자라나는지 관찰",
+      "init_scores": [
+        5,
+        4,
+        5,
+        5,
+        5
+      ],
+      "init_total": 95.0,
+      "judge_a_scores": [
+        4,
+        4,
+        5,
+        5,
+        5
+      ],
+      "judge_a_total": 89.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_b_total": 100.0,
+      "blind_avg": 94.5,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-D15"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-34",
+      "finalist_24": true,
+      "pro_arg": "한 칸씩 찍는 노가다 없이 클릭만으로 화분·책더미·무드램프 복셀이 자라나야 초보자도 10초 만에 디오라마를 꾸민다.",
+      "con_arg": "완전 자동 생성만 있으면 사용자가 원하는 색으로 직접 픽셀 아트를 그릴 자유도가 줄어든다.",
+      "mitigation": "'단일 컬러 블록 브러시'와 '문맥 스마트 스탬프(식물·책·램프·러그)' 두 모드를 나란히 제공한다.",
+      "post_scores": [
+        5,
+        4,
+        5,
+        5,
+        5
+      ],
+      "post_total": 95.0,
+      "debate_delta_note": "+0.5 (복셀 장난감 접근성 대폭 강화)"
+    },
+    {
+      "id": "D03",
+      "track": "D",
+      "lens": "L1:순서역전",
+      "title": "가구↔복셀 양방향 변환(배치 가구를 복셀 블록아트로 복셀화하여 커스텀 개조)",
+      "intent": "기성 가구 치수로 배치한 뒤 침대 헤드보드나 책상 위만 내 취향의 복셀 아트로 깎거나 덧붙이고 싶음",
+      "mechanism": "'선택 가구 복셀 변환' 실행 시 해당 가구의 W×D×H 체적을 10~15cm 단위 컬러 복셀 그리드로 즉시 분해해 블록 단위로 깎기·증축 가능",
+      "observation": "기본 책장을 선택한 뒤 복셀 변환을 누르면 복셀 블록 덩어리로 바뀌어 클릭만으로 칸을 파내거나 색을 칠할 수 있는지 확인",
+      "init_scores": [
+        4,
+        4,
+        5,
+        4,
+        5
+      ],
+      "init_total": 86.0,
+      "judge_a_scores": [
+        4,
+        4,
+        5,
+        4,
+        5
+      ],
+      "judge_a_total": 86.0,
+      "judge_b_scores": [
+        5,
+        4,
+        5,
+        4,
+        5
+      ],
+      "judge_b_total": 92.0,
+      "blind_avg": 89.0,
+      "wildcard_reason": "실용 가구 배치와 복셀 장난감 조형을 하나로 잇는 핵심 브리지",
+      "merged_from": [],
+      "prelim_type": "wildcard_20pct",
+      "blind_code": "BLIND-31"
+    },
+    {
+      "id": "D04",
+      "track": "D",
+      "lens": "L2:단계제거",
+      "title": "시점 연동 단면 벽 자동 숨김(Cutaway Dollhouse Wall Culling)",
+      "intent": "방 네 벽을 다 세우면 마우스로 돌려볼 때 앞쪽 벽이 방 내부 가구와 복셀을 가려 답답함",
+      "mechanism": "카메라 시선 벡터와 4개 벽 법선 벡터의 내적을 매 프레임 계산해 카메라를 등진 앞쪽 2개 벽은 얇은 바닥 턱만 남기고 자동 투과(돌하우스 컷어웨이)",
+      "observation": "마우스를 360° 궤도 회전할 때 항상 시야 앞쪽 벽이 자동으로 열리고 뒤쪽 두 벽과 창문만 남아 디오라마처럼 보이는지 확인",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "init_total": 98.0,
+      "judge_a_scores": [
+        5,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 93.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "judge_b_total": 98.0,
+      "blind_avg": 95.5,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-21",
+      "finalist_24": true,
+      "pro_arg": "앞벽 자동 숨김(Cutaway)이 없으면 작은 방을 마우스로 돌릴 때 매번 벽에 시야가 막힌다.",
+      "con_arg": "앞벽에 걸어둔 창문 위치를 놓칠 수 있다.",
+      "mitigation": "숨겨진 벽 바닥에 창문·문 개구부 프레임 가이드를 반투명 턱으로 남겨 방위와 개구부를 항상 인지하게 한다.",
+      "post_scores": [
+        5,
+        4,
+        5,
+        5,
+        4
+      ],
+      "post_total": 93.0,
+      "debate_delta_note": "-0.5 (기본 뷰포트 기능으로 탑재)"
+    },
+    {
+      "id": "D05",
+      "track": "D",
+      "lens": "L4:극단제약",
+      "title": "외부 CDN·텍스처 제로(0개) 순수 내장 3D 투영·셰이딩 엔진",
+      "intent": "사내망·오프라인 저장 파일·헤드리스 검증 환경에서 외부 Three.js CDN 차단 시 빈 화면이 뜨는 치명적 실패",
+      "mechanism": "원근(Perspective)·아이소메트릭(Orthographic) 행렬 변환, 법선 광량 셰이딩(Lambert + 태양광 + 주변광), 깊이 정렬 및 평면 그림자 투영을 단일 파일 순수 JS로 내장",
+      "observation": "네트워크 완전 차단(--self-contained) 상태에서 앱 실행 시 3D 방·가구·복셀·그림자가 100% 동일하게 렌더링되는지 검증",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "init_total": 98.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 98.0,
+      "judge_b_scores": [
+        4,
+        5,
+        5,
+        5,
+        4
+      ],
+      "judge_b_total": 92.0,
+      "blind_avg": 95.0,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-16",
+      "finalist_24": true,
+      "pro_arg": "외부 CDN 의존성을 완전히 끊어야 오프라인 저장·사내망·샌드박스 검증에서 100% 작동이 보장된다.",
+      "con_arg": "직접 구현한 3D 렌더러는 깊이 정렬 아티팩트가 생길 위험이 있다.",
+      "mitigation": "볼록 직육면체 은면 제거(Backface Culling)와 중심 깊이 정렬 + 바닥 그림자 레이어 선행 렌더링으로 아티팩트를 원천 차단한다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "post_total": 98.0,
+      "debate_delta_note": "+0.5 (무의존성 아키텍처 확정)",
+      "final_rank": 8
+    },
+    {
+      "id": "D06",
+      "track": "D",
+      "lens": "L3:감각결합",
+      "title": "테마 팔레트 4종(북유럽 우드·파스텔 복셀 토이·미드센추리·사이버 네온 야간)",
+      "intent": "방 치수와 배치가 같아도 색감과 조명 무드를 바꾸며 미니어처 디오라마 꾸미는 재미 극대화",
+      "mechanism": "벽지·바닥재·복셀 12색 팔레트와 환경광 색온도를 일괄 교체하는 테마 프리셋 스위치",
+      "observation": "테마 버튼 클릭 시 가구 좌표 손실 없이 전체 디오라마 배색과 그림자 톤이 즉시 전환되는지 확인",
+      "init_scores": [
+        3,
+        3,
+        4,
+        5,
+        4
+      ],
+      "init_total": 72.0,
+      "judge_a_scores": [
+        3,
+        3,
+        4,
+        5,
+        3
+      ],
+      "judge_a_total": 70.0,
+      "judge_b_scores": [
+        4,
+        4,
+        4,
+        5,
+        4
+      ],
+      "judge_b_total": 83.0,
+      "blind_avg": 76.5,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "D07",
+      "track": "D",
+      "lens": "L5:실패역설계",
+      "title": "복셀 레이어 분리(구조 가구 레이어 vs 데코 복셀 레이어) 및 실행 취소(Undo/Redo)",
+      "intent": "복셀을 지우다가 바닥이나 가구까지 잘못 클릭해 애써 만든 배치가 망가지는 실수",
+      "mechanism": "가구 객체와 복셀 그리드를 분리하고 최근 30단계 상태 스냅샷 스택(Ctrl+Z / Undo 버튼)을 내장",
+      "observation": "복셀 5개 추가·삭제 후 Undo 클릭 시 직전 복셀 상태가 정확히 복원되는지 확인",
+      "init_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "init_total": 85.0,
+      "judge_a_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "judge_a_total": 85.0,
+      "judge_b_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "judge_b_total": 85.0,
+      "blind_avg": 85.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "D08",
+      "track": "D",
+      "lens": "L1:순서역전",
+      "title": "디오라마 턴테이블 자동 회전 쇼케이스 & PNG 스냅샷 저장",
+      "intent": "완성한 내 방 디오라마를 피규어 진열장처럼 천천히 돌려보거나 이미지로 소장하고 싶음",
+      "mechanism": "턴테이블 모드 ON 시 카메라 방위각을 등속 회전시키고 '스냅샷 저장'으로 현재 캔버스 데이터 URI 다운로드 제공",
+      "observation": "턴테이블 토글 시 디오라마가 부드럽게 자전하고 마우스 조작 시 즉시 수동 제어로 복귀하는지 확인",
+      "init_scores": [
+        3,
+        3,
+        4,
+        5,
+        3
+      ],
+      "init_total": 70.0,
+      "judge_a_scores": [
+        3,
+        3,
+        4,
+        5,
+        3
+      ],
+      "judge_a_total": 70.0,
+      "judge_b_scores": [
+        4,
+        3,
+        4,
+        5,
+        4
+      ],
+      "judge_b_total": 78.0,
+      "blind_avg": 74.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "D09",
+      "track": "D",
+      "lens": "L6:타분야차용",
+      "title": "건축 모형 발사우드·클레이 질감 엣지 아웃라인 렌더링",
+      "intent": "단색 폴리곤만 그리면 면 경계가 뭉개져 입체감이 떨어지는 현상",
+      "mechanism": "모든 가구·복셀 가시 면 외곽에 미세한 다크 베벨 윤곽선과 상판 하이라이트를 부여해 수제 건축 모형 질감 구현",
+      "observation": "같은 색 복셀을 계단식으로 쌓았을 때 모서리 경계선이 선명하게 구분되는지 시각 확인",
+      "init_scores": [
+        4,
+        4,
+        4,
+        5,
+        4
+      ],
+      "init_total": 83.0,
+      "judge_a_scores": [
+        4,
+        4,
+        4,
+        5,
+        3
+      ],
+      "judge_a_total": 81.0,
+      "judge_b_scores": [
+        4,
+        4,
+        4,
+        5,
+        4
+      ],
+      "judge_b_total": 83.0,
+      "blind_avg": 82.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "D10",
+      "track": "D",
+      "lens": "L4:극단제약",
+      "title": "복셀 중력 붕괴 토글(공중 부양 허용 건축 모드 vs 모래성 낙하 물리 모드)",
+      "intent": "아치형 공중 선반을 만들 때는 공중 고정이 필요하고, 장난감처럼 무너뜨릴 때는 낙하가 필요한 이중 요구",
+      "mechanism": "복셀 물리 스위치 ON 시 하부 지지가 없는 부양 복셀들이 아래 칸으로 한 칸씩 중력 낙하하며 착지음 발생",
+      "observation": "공중 4층 높이에 복셀을 찍고 복셀 중력을 켜면 바닥/가구 위로 또르르 떨어져 쌓이는지 확인",
+      "init_scores": [
+        4,
+        4,
+        5,
+        5,
+        5
+      ],
+      "init_total": 89.0,
+      "judge_a_scores": [
+        4,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 87.0,
+      "judge_b_scores": [
+        5,
+        4,
+        5,
+        5,
+        5
+      ],
+      "judge_b_total": 95.0,
+      "blind_avg": 91.0,
+      "wildcard_reason": "고정 복셀 에디터에 물리 낙하 장난감 재미를 결합",
+      "merged_from": [],
+      "prelim_type": "wildcard_20pct",
+      "blind_code": "BLIND-18"
+    },
+    {
+      "id": "D11",
+      "track": "D",
+      "lens": "L2:단계제거",
+      "title": "마우스 좌클릭 적층 / 우클릭(또는 Shift+클릭) 삭제 직관 브러시",
+      "intent": "복잡한 3D 기즈모 축을 선택하지 않고 마인크래프트·타운스케이퍼처럼 클릭한 면 법선 방향으로 바로 쌓기",
+      "mechanism": "레이캐스팅된 복셀 면의 법선(±X, ±Y, ±Z) 인접 칸에 새 복셀을 생성하고 삭제 모드에서는 해당 복셀 제거",
+      "observation": "기존 복셀의 윗면 클릭 시 위로, 옆면 클릭 시 옆으로 정확히 1칸 연장되는지 확인",
+      "init_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "init_total": 85.0,
+      "judge_a_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "judge_a_total": 85.0,
+      "judge_b_scores": [
+        4,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_b_total": 87.0,
+      "blind_avg": 86.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "D12",
+      "track": "D",
+      "lens": "L5:실패역설계",
+      "title": "JSON 설계도 무서버 클립보드 복사·붙여넣기 내보내기/불러오기",
+      "intent": "공유 서버 DB를 쓰면 개인정보 유출 위험이 생기지만 내가 짠 방 배치를 텍스트로 백업하고 싶음",
+      "mechanism": "방 치수·가구 좌표/각도·복셀 배열을 순수 로컬 JSON 문자열로 직렬화해 모달 복사·붙여넣기로 복원",
+      "observation": "배치 변경 후 JSON 내보내기→초기화→다시 붙여넣기 시 가구 수·각도·복셀 개수가 100% 일치 복원되는지 확인",
+      "init_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "init_total": 85.0,
+      "judge_a_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "judge_a_total": 85.0,
+      "judge_b_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "judge_b_total": 85.0,
+      "blind_avg": 85.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "E01",
+      "track": "E",
+      "lens": "L6:타분야차용",
+      "title": "로봇청소기 주행 시뮬레이터(폭 40cm 통로 & 가구 하부 11~14cm 통과 맵)",
+      "intent": "가구를 다 들여놓은 뒤 로봇청소기가 침대 밑이나 의자 다리 사이에 끼어 청소 사각지대가 생기는 문제",
+      "mechanism": "eufy(10.2~11cm)·Narwal(13~14cm) 하부 통과 기준과 40cm 통로 폭 규칙을 적용해 지름 35cm 가상 로봇청소기가 방 바닥 격자를 주행하며 도달 가능 면적(%)을 색칠",
+      "observation": "낮은 프레임 침대(하부 8cm)와 다리형 침대(하부 15cm) 전환 시 로봇청소기 청소 커버리지(%)가 54%→86%로 뛰는지 즉시 관찰",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "init_total": 100.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_a_total": 100.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        4,
+        5
+      ],
+      "judge_b_total": 97.0,
+      "blind_avg": 98.5,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-E13"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-22",
+      "finalist_24": true,
+      "pro_arg": "로봇청소기 통과 여부는 현대 원룸·아파트 가구 배치에서 동선만큼이나 실질적인 구매·배치 기준이다.",
+      "con_arg": "로봇 모델마다 높이(10.2cm vs 14cm)가 달라 하나로 고정하면 오판할 수 있다.",
+      "mitigation": "슬림형(11cm)과 일반 스테이션형(14cm) 기준을 모두 지원하고 바닥 주행 애니메이션으로 통과/진입불가 구역을 눈으로 보여준다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "post_total": 100.0,
+      "debate_delta_note": "+0.5 (트랙 E 대표 기능 확정)",
+      "final_rank": 4
+    },
+    {
+      "id": "E02",
+      "track": "E",
+      "lens": "L5:실패역설계",
+      "title": "창문↔방문 자연 맞통풍(Cross-Ventilation) 기류 유선 & 키 큰 가구 차폐 감지기",
+      "intent": "창문과 방문 사이에 키 큰 옷장·파티션을 세워 여름철 맞통풍 바람길이 막히는 실수",
+      "mechanism": "창문 중심에서 방문 중심을 잇는 기류 밴드 위에 높이 140cm 이상 가구가 교차하면 기류 차단율(%)과 우회 유선 파티클을 표시",
+      "observation": "높이 200cm 옷장을 창문-문 일직선상에서 옆 벽으로 옮기면 맞통풍 지수가 '차단(35%)'에서 '원활(92%)'로 회복되는지 확인",
+      "init_scores": [
+        4,
+        5,
+        5,
+        5,
+        4
+      ],
+      "init_total": 92.0,
+      "judge_a_scores": [
+        4,
+        5,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 92.0,
+      "judge_b_scores": [
+        4,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_b_total": 87.0,
+      "blind_avg": 89.5,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-15",
+      "finalist_24": true,
+      "pro_arg": "창문-방문 맞통풍 유선은 키 큰 옷장 배치 실수를 직관적으로 잡아준다.",
+      "con_arg": "단일 창문만 있는 원룸에서는 맞통풍보다 방문 개방 시 환기 경로가 중요하다.",
+      "mitigation": "창문과 방문 중심을 잇는 환기 유선을 기본 표시하고 고층 가구 차폐율을 함께 계산한다.",
+      "post_scores": [
+        4,
+        5,
+        5,
+        5,
+        4
+      ],
+      "post_total": 92.0,
+      "debate_delta_note": "0.0 (환기 진단 레이어로 채택)"
+    },
+    {
+      "id": "E03",
+      "track": "E",
+      "lens": "L3:감각결합",
+      "title": "EBU Tech 3276 정삼각형(60°) 스피커 음향 콘 & 4K TV 시청 거리(1.0~1.5×) 오버레이",
+      "intent": "데스크 셋업이나 거실 TV 배치 시 시청 거리가 너무 가깝거나 스피커 좌우 대칭이 무너지는 문제",
+      "mechanism": "TV/모니터 전면 시야각 콘(55인치 140cm 기준 140~210cm 적정 존)과 좌우 스피커 60° 정삼각형 스윗스팟 및 방 길이 38% 청취선을 시각화",
+      "observation": "소파를 55인치 TV 앞으로 드래그할 때 140~210cm 구간에서만 시야각 존이 초록색 최적 상태로 점등되는지 확인",
+      "init_scores": [
+        4,
+        5,
+        5,
+        4,
+        4
+      ],
+      "init_total": 89.0,
+      "judge_a_scores": [
+        4,
+        5,
+        5,
+        4,
+        4
+      ],
+      "judge_a_total": 89.0,
+      "judge_b_scores": [
+        4,
+        4,
+        5,
+        4,
+        4
+      ],
+      "judge_b_total": 84.0,
+      "blind_avg": 86.5,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-01"
+    },
+    {
+      "id": "E04",
+      "track": "E",
+      "lens": "L4:극단제약",
+      "title": "벽면 콘센트 위치 대비 데스크·조명 전원선 도달 반경(1.8m) 검증",
+      "intent": "배치를 끝내고 보니 벽 콘센트가 반대편이라 방 한가운데로 멀티탭 전선이 가로지르는 문제",
+      "mechanism": "벽면 콘센트 노드를 배치하고 전자기기 가구(데스크·스탠드·로봇독)까지 맨해튼 벽면 배선 거리가 1.8m 초과 시 연장선 필요 표시",
+      "observation": "데스크를 콘센트 벽에서 반대편 벽으로 옮기면 배선 길이가 1.2m→3.8m(멀티탭 연장 필요)로 표시되는지 확인",
+      "init_scores": [
+        4,
+        4,
+        4,
+        5,
+        4
+      ],
+      "init_total": 83.0,
+      "judge_a_scores": [
+        4,
+        4,
+        4,
+        5,
+        4
+      ],
+      "judge_a_total": 83.0,
+      "judge_b_scores": [
+        4,
+        4,
+        4,
+        5,
+        4
+      ],
+      "judge_b_total": 83.0,
+      "blind_avg": 83.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "E05",
+      "track": "E",
+      "lens": "L1:순서역전",
+      "title": "로봇청소기 충전 독(Base Station) 전면 45cm 도킹 금지구역 가이드",
+      "intent": "충전 독 바로 옆이나 앞에 휴지통·협탁을 붙여 로봇이 복귀 도킹에 실패하는 문제",
+      "mechanism": "Narwal 설치 기준인 충전 독 전면 45cm 클리어 존을 반투명 도킹 유도선으로 표시해 가구 침범 감지",
+      "observation": "충전 독 앞 30cm에 화분을 두면 도킹 간섭 경고가 뜨고 50cm 밖으로 치우면 해제되는지 확인",
+      "init_scores": [
+        3,
+        5,
+        4,
+        5,
+        3
+      ],
+      "init_total": 80.0,
+      "judge_a_scores": [
+        4,
+        5,
+        4,
+        5,
+        3
+      ],
+      "judge_a_total": 86.0,
+      "judge_b_scores": [
+        3,
+        4,
+        4,
+        5,
+        3
+      ],
+      "judge_b_total": 75.0,
+      "blind_avg": 80.5,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "E06",
+      "track": "E",
+      "lens": "L6:타분야차용",
+      "title": "반려묘 수직 동선(캣타워→책장→창가 일광욕 스팟) 점프 거리 연결망",
+      "intent": "반려묘 가구에서 캣타워와 창가 선반 간격이 너무 멀거나 햇빛이 안 드는 곳에 배치하는 아쉬움",
+      "mechanism": "고양이 점프 유효 반경(약 90~120cm) 이내에 있는 높이 차 가구들을 아치형 점프 호로 이어 수직 놀이터 연결성 표시",
+      "observation": "캣타워를 책장 옆 80cm 이내로 옮기면 점프 아치가 연결되고 양지 창가 도달 배지가 켜지는지 확인",
+      "init_scores": [
+        3,
+        3,
+        4,
+        4,
+        5
+      ],
+      "init_total": 71.0,
+      "judge_a_scores": [
+        3,
+        3,
+        4,
+        4,
+        5
+      ],
+      "judge_a_total": 71.0,
+      "judge_b_scores": [
+        4,
+        3,
+        5,
+        4,
+        5
+      ],
+      "judge_b_total": 81.0,
+      "blind_avg": 76.0,
+      "wildcard_reason": "수직 높이 차와 창가 일조를 함께 묶은 생활 밀착 발상",
+      "merged_from": [],
+      "prelim_type": "wildcard_20pct",
+      "blind_code": "BLIND-13"
+    },
+    {
+      "id": "E07",
+      "track": "E",
+      "lens": "L2:단계제거",
+      "title": "생활 환경 5종 진단 레이어(동선·일조·통풍·로봇청소·시야/음향) 원클릭 통합 성적표",
+      "intent": "여러 분야 지표를 각각 따로 켜고 확인하느라 현재 배치가 종합적으로 좋은지 한눈에 보기 어려움",
+      "mechanism": "우측 진단 패널에 동선·일조·물리충돌·통풍·청소 커버리지 5개 축 실시간 점수(0~100)와 종합 공간 등급을 상시 집계",
+      "observation": "가구를 한 번 옮길 때마다 5개 관련분야 점수가 동시에 재계산되어 어떤 분야가 개선·악화되었는지 즉시 대조",
+      "init_scores": [
+        5,
+        4,
+        5,
+        5,
+        4
+      ],
+      "init_total": 93.0,
+      "judge_a_scores": [
+        5,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 93.0,
+      "judge_b_scores": [
+        5,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_b_total": 93.0,
+      "blind_avg": 93.0,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-27",
+      "finalist_24": true,
+      "pro_arg": "5개 관련분야 점수를 한눈에 요약해 주어야 배치 변경 전후 득실을 즉시 비교할 수 있다.",
+      "con_arg": "가중치가 불투명하면 점수 숫자만 보고 왜 떨어졌는지 모른다.",
+      "mitigation": "각 점수 옆에 감점 원인('문 간섭 1건', '동지 일조 2.8h')을 직접 적어 설명 가능성을 확보한다.",
+      "post_scores": [
+        4,
+        4,
+        5,
+        5,
+        4
+      ],
+      "post_total": 87.0,
+      "debate_delta_note": "-1.5 (HUD 요약 바에 내장)"
+    },
+    {
+      "id": "E08",
+      "track": "E",
+      "lens": "L5:실패역설계",
+      "title": "에어컨 직풍 회피 존(침대 머리·책상 정수리 냉방병 방지)",
+      "intent": "벽걸이 에어컨 바로 정면 사선에 침대 머리나 책상 의자를 두어 직풍을 맞는 문제",
+      "mechanism": "벽 상단 에어컨 토출 각도(하향 35°~65° 콘)와 침대 헤드·의자 위치 교차 시 직풍 주의 표시",
+      "observation": "침대 머리를 에어컨 정면에서 측면 벽으로 돌리면 직풍 경고가 해제되는지 확인",
+      "init_scores": [
+        3,
+        3,
+        4,
+        4,
+        4
+      ],
+      "init_total": 69.0,
+      "judge_a_scores": [
+        3,
+        3,
+        4,
+        4,
+        4
+      ],
+      "judge_a_total": 69.0,
+      "judge_b_scores": [
+        4,
+        3,
+        4,
+        4,
+        4
+      ],
+      "judge_b_total": 75.0,
+      "blind_avg": 72.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "E09",
+      "track": "E",
+      "lens": "L3:감각결합",
+      "title": "침실 프라이버시 시선 차단선(방문 열림 시 침대 베개 노출 각도)",
+      "intent": "방문을 살짝 열었을 때 복도에서 침대 머리맡이 정면으로 훤히 들여다보이는 심리적 불편감",
+      "mechanism": "방문 45°·90° 개방 시 문틈 시선 레이(Sightline Cone)가 침대 베개 영역을 직격하는지 계산",
+      "observation": "침대와 문 사이에 낮은 파티션 복셀이나 책장을 세우면 프라이버시 차폐 상태가 '노출'→'보호'로 바뀌는지 확인",
+      "init_scores": [
+        4,
+        3,
+        4,
+        5,
+        4
+      ],
+      "init_total": 78.0,
+      "judge_a_scores": [
+        4,
+        3,
+        4,
+        5,
+        4
+      ],
+      "judge_a_total": 78.0,
+      "judge_b_scores": [
+        4,
+        4,
+        4,
+        5,
+        4
+      ],
+      "judge_b_total": 83.0,
+      "blind_avg": 80.5,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "E10",
+      "track": "E",
+      "lens": "L4:극단제약",
+      "title": "난방 라디에이터·보일러 분배기 전면 열 순환 여유(15cm) 보호 구역",
+      "intent": "창가 아래 라디에이터에 소파·침대를 바짝 붙여 열 순환이 막히는 문제",
+      "mechanism": "벽면 설비 구역 설정 시 15cm 열 순환 이격선을 표시",
+      "observation": "설비 벽면에 소파 밀착 시 이격 경고가 뜨는지 확인",
+      "init_scores": [
+        3,
+        4,
+        4,
+        4,
+        2
+      ],
+      "init_total": 70.0,
+      "judge_a_scores": [
+        3,
+        4,
+        4,
+        4,
+        2
+      ],
+      "judge_a_total": 70.0,
+      "judge_b_scores": [
+        3,
+        4,
+        4,
+        4,
+        2
+      ],
+      "judge_b_total": 70.0,
+      "blind_avg": 70.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "E11",
+      "track": "E",
+      "lens": "L1:순서역전",
+      "title": "방음 취약 벽(이웃 세대 경계벽)에 책장 배치 시 차음 보너스 표시",
+      "intent": "원룸·오피스텔 세대 간 가벽 소음을 가구 배치로 완화하고 싶은 요구",
+      "mechanism": "경계벽 지정 시 밀도가 높은 책장·옷장을 해당 벽면에 배치하면 스피커·생활소음 완충 지수 가산",
+      "observation": "책장을 외벽에서 세대 경계벽으로 옮길 때 차음 보조 지표가 상승하는지 확인",
+      "init_scores": [
+        3,
+        3,
+        3,
+        4,
+        4
+      ],
+      "init_total": 65.0,
+      "judge_a_scores": [
+        3,
+        3,
+        3,
+        4,
+        4
+      ],
+      "judge_a_total": 65.0,
+      "judge_b_scores": [
+        3,
+        3,
+        3,
+        4,
+        4
+      ],
+      "judge_b_total": 65.0,
+      "blind_avg": 65.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "E12",
+      "track": "E",
+      "lens": "L2:단계제거",
+      "title": "1인 원룸·재택 데스크테리어·미니멀 침실·복셀 아틀리에 4종 시나리오 원클릭 비교",
+      "intent": "빈 방에서 시작하기 막막한 사용자가 대표 생활 시나리오 4가지를 즉시 불러와 변형하고 싶음",
+      "mechanism": "상단 시나리오 탭 클릭 한 번으로 치수·가구·복셀 소품·창문 향이 완성된 4종 데모 룸을 즉시 로드",
+      "observation": "4개 프리셋 전환 시 각각의 일조·동선·복셀 구성이 0.1초 내 오류 없이 교체되는지 확인",
+      "init_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "init_total": 85.0,
+      "judge_a_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "judge_a_total": 85.0,
+      "judge_b_scores": [
+        5,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_b_total": 93.0,
+      "blind_avg": 89.0,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-23",
+      "finalist_24": true,
+      "pro_arg": "4종 완성 시나리오 프리셋은 빈 화면 공포를 없애고 첫 10초 체험을 보장한다.",
+      "con_arg": "독창적 알고리즘이라기보다 초기 데이터 구성이다.",
+      "mitigation": "앱 상단 기본 시나리오 스위처로 탑재해 첫 행동 즉시 검증을 지원한다.",
+      "post_scores": [
+        4,
+        4,
+        5,
+        5,
+        4
+      ],
+      "post_total": 87.0,
+      "debate_delta_note": "0.0 (초기 온보딩 표준 탑재)"
+    },
+    {
+      "id": "F01",
+      "track": "F",
+      "lens": "L2:단계제거",
+      "title": "바닥 평면 레이캐스팅 드래그 & 궤도 회전 자동 분리(무기즈모 CAD-Free 조작)",
+      "intent": "전문 3D CAD의 X/Y/Z 화살표 핸들 조작이 어려워 비전공자가 30초 만에 포기하는 진입장벽",
+      "mechanism": "가구·복셀 위에서 클릭 드래그하면 바닥 수평면(y=0) 교차점으로 즉시 이동하고, 빈 공간을 드래그하면 3D 궤도 회전(Orbit), 휠로 줌이 자동 전환",
+      "observation": "별도 이동 모드 전환 버튼 없이 가구는 바로 끌고 빈 배경은 바로 돌려 5초 안에 배치를 바꿀 수 있는지 확인",
+      "init_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "init_total": 98.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 98.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_b_total": 100.0,
+      "blind_avg": 99.0,
+      "wildcard_reason": "",
+      "merged_from": [
+        "RAW-F13"
+      ],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-36",
+      "finalist_24": true,
+      "pro_arg": "별도 기즈모 축 선택 없이 '가구는 드래그 이동, 빈 곳은 3D 회전'으로 분리하는 것이 무CAD 사용성의 핵심이다.",
+      "con_arg": "복셀 브러시 모드일 때는 클릭이 복셀 적층과 가구 선택 중 무엇인지 헷갈릴 수 있다.",
+      "mitigation": "상단 모드 스위치('가구 배치 모드' vs '복셀 디오라마 모드')를 명확히 분리하고 우클릭 드래그는 언제나 카메라 회전으로 통일한다.",
+      "post_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "post_total": 100.0,
+      "debate_delta_note": "+1.5 (전체 조작계 표준으로 격상)",
+      "final_rank": 5
+    },
+    {
+      "id": "F02",
+      "track": "F",
+      "lens": "L3:감각결합",
+      "title": "Web Audio API 무파일 절차적 폴리 사운드(목재 착지음·복셀 마림바·충돌 경고음)",
+      "intent": "외부 MP3 파일 로드 없이도 블록을 쌓고 가구를 놓을 때 장난감 같은 청각적 손맛 제공",
+      "mechanism": "AudioContext 오실레이터와 감쇠 엔벨로프로 가구 안착 시 저역 목재 탭음, 복셀 층 높이에 비례해 음정이 올라가는 펜타토닉 마림바음, 충돌 시 둔탁 버저음을 실시간 합성(음소거 토글 포함)",
+      "observation": "음소거 해제 후 복셀을 1층·2층·3층 위로 쌓을 때 도-레-미-솔-라 음계가 맑게 울리고 음소거 시 즉시 차단되는지 확인",
+      "init_scores": [
+        4,
+        5,
+        5,
+        5,
+        5
+      ],
+      "init_total": 94.0,
+      "judge_a_scores": [
+        4,
+        5,
+        4,
+        5,
+        5
+      ],
+      "judge_a_total": 90.0,
+      "judge_b_scores": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "judge_b_total": 100.0,
+      "blind_avg": 95.0,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-30",
+      "finalist_24": true,
+      "pro_arg": "마림바 음계 복셀 적층음과 목재 착지음은 도메인 지식 없는 사용자에게 즉각적인 장난감 몰입감을 준다.",
+      "con_arg": "조용한 환경에서 갑자기 소리가 나면 당황할 수 있다.",
+      "mitigation": "브라우저 정책에 맞춰 첫 클릭 시 활성화하되 상단에 즉시 보이는 음소거(Mute) 토글을 둔다.",
+      "post_scores": [
+        4,
+        5,
+        5,
+        5,
+        5
+      ],
+      "post_total": 94.0,
+      "debate_delta_note": "0.0 (커트라인 10위 경합)"
+    },
+    {
+      "id": "F03",
+      "track": "F",
+      "lens": "L1:순서역전",
+      "title": "3D 투시(공간감) ↔ 아이소메트릭 디오라마(모형감) ↔ 2D 평면 치수(정밀 간격) 3뷰 즉시 전환",
+      "intent": "투시도만 보면 미니어처 감성은 좋지만 벽 간격 읽기가 어렵고, 2D 평면만 보면 답답함·천장감을 모름",
+      "mechanism": "단일 상태 모델 위에서 원근 투영(Perspective), 등각 직교 투영(Isometric 45°), 수직 탑뷰(2D Top Plan)를 버튼 하나로 전환",
+      "observation": "같은 가구 상태에서 3뷰 버튼을 번갈아 누를 때 좌표 오차 없이 투시 공간감과 평면 cm 치수선이 일치하는지 확인",
+      "init_scores": [
+        5,
+        4,
+        5,
+        5,
+        4
+      ],
+      "init_total": 93.0,
+      "judge_a_scores": [
+        5,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 93.0,
+      "judge_b_scores": [
+        5,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_b_total": 93.0,
+      "blind_avg": 93.0,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-02",
+      "finalist_24": true,
+      "pro_arg": "3D 투시·아이소메트릭·2D 탑뷰 전환이 있어야 공간감과 정밀 cm 치수를 둘 다 놓치지 않는다.",
+      "con_arg": "뷰 전환 시 카메라 각도가 급변하면 방향 감각을 잃기 쉽다.",
+      "mitigation": "방위표(N/E/S/W)를 바닥 모서리에 고정 표기해 어느 뷰에서도 창문 향을 즉시 식별하게 한다.",
+      "post_scores": [
+        5,
+        4,
+        5,
+        5,
+        4
+      ],
+      "post_total": 93.0,
+      "debate_delta_note": "-0.5 (뷰포트 기본 컨트롤 반영)"
+    },
+    {
+      "id": "F04",
+      "track": "F",
+      "lens": "L5:실패역설계",
+      "title": "무저장·무계정 로컬 메모리 아키텍처(공유 링크 정보 유출 원천 차단)",
+      "intent": "Gemini Canvas 공유 링크(g.co/gemini/share)에서 공용 저장소를 쓰면 내 방 치수·메모가 타인에게 노출·변조되는 보안 리스크",
+      "mechanism": "네트워크 전송·외부 DB·공유 스토리지를 일절 배제하고 순수 인메모리 상태 + 선택적 로컬 JSON 복사만 허용",
+      "observation": "check_web_app.py --self-contained 실행 시 외부 네트워크·저장소 호출 0건으로 완전 통과하는지 확인",
+      "init_scores": [
+        4,
+        5,
+        5,
+        5,
+        3
+      ],
+      "init_total": 90.0,
+      "judge_a_scores": [
+        5,
+        5,
+        5,
+        5,
+        3
+      ],
+      "judge_a_total": 96.0,
+      "judge_b_scores": [
+        4,
+        5,
+        5,
+        5,
+        3
+      ],
+      "judge_b_total": 90.0,
+      "blind_avg": 93.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "F05",
+      "track": "F",
+      "lens": "L4:극단제약",
+      "title": "색약 안전 이중 인코딩(초록/황색/적색 + 텍스트 상태 배지 + 점선 패턴)",
+      "intent": "적록 색각 이상 사용자가 초록(통과)/빨강(충돌) 색상만으로는 배치 적격 여부를 구분하기 어려움",
+      "mechanism": "모든 충돌·동선·조도 판정에 색상뿐 아니라 '쾌적 / 주의 / 간섭' 한글 라벨, 수치(cm/lx), 실선·파선 두께 차이를 병기",
+      "observation": "흑백 그레이스케일로 화면을 변환해도 충돌 가구와 통과 가구가 라벨·점선만으로 100% 구분되는지 확인",
+      "init_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "init_total": 85.0,
+      "judge_a_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "judge_a_total": 85.0,
+      "judge_b_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "judge_b_total": 85.0,
+      "blind_avg": 85.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "F06",
+      "track": "F",
+      "lens": "L6:타분야차용",
+      "title": "카메라 파인더 차용 성인 눈높이(160cm) 1인칭 시점 스팟 프리뷰",
+      "intent": "위에서 내려다보는 돌하우스 뷰만으로는 방문을 열고 들어섰을 때 느껴지는 개방감을 알기 어려움",
+      "mechanism": "카메라 프리셋에 '입구 눈높이 뷰'를 추가해 방문 위치 저각도 시점으로 방 대각선 개방감을 즉시 조망",
+      "observation": "키 큰 옷장을 입구 바로 옆에 두었을 때와 안쪽 벽에 두었을 때 입구 뷰 시야 가림 차이를 비교",
+      "init_scores": [
+        4,
+        3,
+        4,
+        4,
+        4
+      ],
+      "init_total": 75.0,
+      "judge_a_scores": [
+        4,
+        3,
+        4,
+        4,
+        4
+      ],
+      "judge_a_total": 75.0,
+      "judge_b_scores": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "judge_b_total": 80.0,
+      "blind_avg": 77.5,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "F07",
+      "track": "F",
+      "lens": "L2:단계제거",
+      "title": "모바일·좁은 Canvas 사이드패널 대응 반응형 접이식 도크 UI",
+      "intent": "Gemini 우측 좁은 Canvas 패널에서 좌우 사이드바가 3D 화면을 가려 조작 영역이 비좁아지는 문제",
+      "mechanism": "뷰포트 폭에 따라 컨트롤 패널이 하단/상단 컴팩트 탭으로 접히고 캔버스 리사이즈 시 종횡비를 즉시 재계산",
+      "observation": "브라우저 폭 420px 및 1280px 두 해상도 모두에서 가로 스크롤 0건 및 3D 뷰포트 가시성 유지 확인",
+      "init_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "init_total": 85.0,
+      "judge_a_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "judge_a_total": 85.0,
+      "judge_b_scores": [
+        4,
+        4,
+        5,
+        5,
+        3
+      ],
+      "judge_b_total": 85.0,
+      "blind_avg": 85.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "F08",
+      "track": "F",
+      "lens": "L1:순서역전",
+      "title": "배치 A안 vs B안 원클릭 슬롯 비교 스왑(차이 점수 즉시 대조)",
+      "intent": "침대를 창가에 둔 안과 벽에 둔 안 중 어느 쪽이 나은지 기억에만 의존해 비교해야 하는 불편",
+      "mechanism": "메모리 슬롯 A·B 두 개에 현재 배치를 저장해 버튼 클릭 한 번으로 두 안의 5대 점수 증감(Δ)을 즉시 비교",
+      "observation": "슬롯 A 저장 후 가구 이동→슬롯 B 저장→A/B 토글 시 동선·일조 점수 차이가 즉시 전환되는지 확인",
+      "init_scores": [
+        4,
+        4,
+        5,
+        5,
+        4
+      ],
+      "init_total": 87.0,
+      "judge_a_scores": [
+        4,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 87.0,
+      "judge_b_scores": [
+        4,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_b_total": 87.0,
+      "blind_avg": 87.0,
+      "wildcard_reason": "총점 대비 독창적 감각·시각 판별성이 뚜렷해 결선 검증 가치 보유",
+      "merged_from": [],
+      "prelim_type": "wildcard_20pct",
+      "blind_code": "BLIND-03"
+    },
+    {
+      "id": "F09",
+      "track": "F",
+      "lens": "L3:감각결합",
+      "title": "바닥 50cm 주격자 + 10cm 보조격자 스케일 자(Ruler) 토글",
+      "intent": "빈 바닥만 있으면 1미터가 어느 정도 크기인지 직관적 거리감이 약해짐",
+      "mechanism": "바닥면에 10cm 미세 격자와 50cm·100cm 강조 눈금선을 그려 실제 줄자 감각을 시각적으로 고정",
+      "observation": "방 가로 360cm 입력 시 100cm 주격자 3칸 + 60cm 잔여 눈금이 정확히 맞아떨어지는지 확인",
+      "init_scores": [
+        4,
+        4,
+        4,
+        5,
+        2
+      ],
+      "init_total": 79.0,
+      "judge_a_scores": [
+        4,
+        4,
+        4,
+        5,
+        2
+      ],
+      "judge_a_total": 79.0,
+      "judge_b_scores": [
+        4,
+        4,
+        4,
+        5,
+        2
+      ],
+      "judge_b_total": 79.0,
+      "blind_avg": 79.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "F10",
+      "track": "F",
+      "lens": "L5:실패역설계",
+      "title": "인앱 토스트·모달 안내(Canvas 차단 alert/confirm/prompt 완전 배제)",
+      "intent": "샌드박스 Canvas iframe에서 window.alert나 prompt를 호출하면 무응답으로 먹통이 되는 현상",
+      "mechanism": "초기화 확인·JSON 입출력·상태 알림을 모두 비차단 인앱 토스트 배너와 커스텀 모달로 구현",
+      "observation": "정적 검사기 실행 시 BLOCKED_DIALOG 오류 0건 및 초기화·복사 클릭 시 토스트 정상 출력 확인",
+      "init_scores": [
+        4,
+        5,
+        5,
+        5,
+        2
+      ],
+      "init_total": 88.0,
+      "judge_a_scores": [
+        4,
+        5,
+        5,
+        5,
+        2
+      ],
+      "judge_a_total": 88.0,
+      "judge_b_scores": [
+        4,
+        5,
+        5,
+        5,
+        2
+      ],
+      "judge_b_total": 88.0,
+      "blind_avg": 88.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    },
+    {
+      "id": "F11",
+      "track": "F",
+      "lens": "L4:극단제약",
+      "title": "실시간 RLVR 자가진단 패널(물리·일조·충돌 수식 인앱 검증 배지)",
+      "intent": "시뮬레이터가 그럴듯한 그림만 그리고 실제 수식이 틀렸는지 사용자가 확인하기 어려움",
+      "mechanism": "내장 진단 실행 시 서울 하지·동지 고도, SAT 회전 충돌, 스프링 수렴성 등 핵심 불변식을 즉시 검산해 PASS 표시",
+      "observation": "진단 버튼 클릭 시 8개 공학 불변식 검산 결과가 밀리초 단위로 화면에 출력되는지 확인",
+      "init_scores": [
+        4,
+        5,
+        5,
+        5,
+        4
+      ],
+      "init_total": 92.0,
+      "judge_a_scores": [
+        4,
+        5,
+        5,
+        5,
+        4
+      ],
+      "judge_a_total": 92.0,
+      "judge_b_scores": [
+        4,
+        4,
+        5,
+        5,
+        4
+      ],
+      "judge_b_total": 87.0,
+      "blind_avg": 89.5,
+      "wildcard_reason": "",
+      "merged_from": [],
+      "prelim_type": "top_80pct",
+      "blind_code": "BLIND-19"
+    },
+    {
+      "id": "F12",
+      "track": "F",
+      "lens": "L6:타분야차용",
+      "title": "건축가 트레이싱지 차용 반투명 이전 위치 잔상(Ghost Footprint)",
+      "intent": "가구를 드래그해 옮기는 도중 원래 어디에 있었는지 기준점을 잃어버리는 문제",
+      "mechanism": "드래그 시작 좌표를 바닥에 옅은 점선 잔상으로 남겨 이동 거리(Δx, Δz cm)를 표시하다 드롭 시 페이드아웃",
+      "observation": "책상을 끌기 시작하면 원래 자리에 점선 외곽선이 남아 얼마나 옮겼는지 눈으로 확인 가능",
+      "init_scores": [
+        3,
+        3,
+        4,
+        5,
+        4
+      ],
+      "init_total": 72.0,
+      "judge_a_scores": [
+        3,
+        3,
+        4,
+        5,
+        4
+      ],
+      "judge_a_total": 72.0,
+      "judge_b_scores": [
+        4,
+        3,
+        4,
+        5,
+        4
+      ],
+      "judge_b_total": 78.0,
+      "blind_avg": 75.0,
+      "wildcard_reason": "",
+      "merged_from": []
+    }
+  ]
+}
