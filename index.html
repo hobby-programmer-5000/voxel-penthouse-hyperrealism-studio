@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>스카이 펜트하우스 &amp; 복셀 디오라마 스튜디오 V5 — 라이브 포털 &amp; 검증 리포트</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #EEF2F6;
+      --surface: #FFFFFF;
+      --ink: #0F172A;
+      --ink2: #1E293B;
+      --mute: #334155;
+      --hair: #CBD5E1;
+      --accent-text: #0A467D;
+      --accent-bg: #0F172A;
+      --accent-fg: #FFFFFF;
+      --badge-bg: #DCE6F2;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16.5px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 64px clamp(20px, 6vw, 72px) 96px;
+    }
+    h1, h2, h3 {
+      margin: 0;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      background: var(--badge-bg);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-family: "Fraunces", "Noto Serif KR", Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(34px, 4.6vw, 60px);
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      max-width: 22ch;
+    }
+    h2 {
+      font-family: "Fraunces", "Noto Serif KR", Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(24px, 2.8vw, 34px);
+      line-height: 1.24;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+    h3 {
+      font-family: "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
+      font-weight: 700;
+      font-size: 19px;
+      line-height: 1.38;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+    p {
+      margin: 0 0 16px 0;
+      color: var(--ink2);
+    }
+    .deck {
+      font-size: clamp(17.5px, 1.35vw, 20px);
+      line-height: 1.66;
+      color: var(--mute);
+      max-width: 66ch;
+      margin-top: 20px;
+      margin-bottom: 30px;
+    }
+    a {
+      color: var(--accent-text);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-weight: 600;
+    }
+    a:hover {
+      color: var(--ink);
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 36px;
+    }
+    .cta-primary {
+      display: inline-block;
+      background: var(--accent-bg);
+      color: var(--accent-fg);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 16px;
+      padding: 14px 24px;
+      border-radius: 999px;
+      border: 2px solid var(--accent-bg);
+    }
+    .cta-primary:hover {
+      background: var(--accent-text);
+      border-color: var(--accent-text);
+      color: var(--accent-fg);
+    }
+    .cta-secondary {
+      display: inline-block;
+      background: var(--surface);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15.5px;
+      padding: 13px 22px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+    }
+    .cta-secondary:hover {
+      background: var(--badge-bg);
+      color: var(--ink);
+    }
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--hair);
+    }
+    .stat-val {
+      font-family: "Fraunces", "Noto Serif KR", serif;
+      font-size: clamp(26px, 2.6vw, 38px);
+      font-weight: 700;
+      line-height: 1.12;
+      color: var(--accent-text);
+      margin-bottom: 6px;
+    }
+    .stat-desc {
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--mute);
+      margin: 0;
+    }
+    .sec {
+      margin-top: 72px;
+      padding-top: 40px;
+      border-top: 1px solid var(--hair);
+    }
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      margin-top: 24px;
+    }
+    figure {
+      margin: 0;
+      background: var(--surface);
+      border: 1px solid var(--hair);
+      border-radius: 24px;
+      padding: 16px;
+    }
+    figure img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 14px;
+    }
+    figcaption {
+      margin-top: 12px;
+      font-size: 13.8px;
+      line-height: 1.55;
+      color: var(--mute);
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      margin-top: 24px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--hair);
+      border-radius: 22px;
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent-text);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .card p {
+      font-size: 15.2px;
+      color: var(--mute);
+      margin-bottom: 18px;
+    }
+    .spec-list, .sources-list {
+      margin: 16px 0 0 0;
+      padding-left: 22px;
+      color: var(--ink2);
+    }
+    .spec-list li, .sources-list li {
+      margin-bottom: 10px;
+      font-size: 15.2px;
+      line-height: 1.6;
+    }
+    .mono {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.9em;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    footer {
+      margin-top: 72px;
+      padding-top: 28px;
+      border-top: 1px solid var(--hair);
+      font-size: 14px;
+      color: var(--mute);
+    }
+    @media (max-width: 860px) {
+      .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .showcase-grid, .cards-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="eyebrow">V5.0.0 · THREE.JS R187 + THREE-MESH-BVH 0.10.0 · WEBGL 2.0</span>
+      <h1>스카이 펜트하우스 &amp; 복셀 디오라마 스튜디오</h1>
+      <p class="deck">
+        외부 CDN 의존성 없이 단일 파일(<span class="mono">1,535.7 KB</span>)로 동작하는 인라인 <span class="mono">Three.js r187</span> 및 <span class="mono">three-mesh-bvh 0.10.0</span> 하드웨어 광선추적 건축 시각화 스튜디오와 4종 검증 리포트 포털입니다. <span class="mono">79,994</span>개 삼각형 SAH BVH를 WebGL 2.0 <span class="mono">DataTexture</span>로 직렬화하여 코사인 반구 간접광(GI), 태양 원반 소프트 반그림자, Hi-Z 화면 공간 반사(SSR), Jimenez 다중반사 알베도 보존 GTAO를 실시간 합성합니다.
+      </p>
+      <div class="cta-row">
+        <a class="cta-primary" href="./01_app/voxel-room-diorama-studio.html">3D 스카이 펜트하우스 스튜디오 실행 →</a>
+        <a class="cta-secondary" href="./02_reports/voxel-studio-master-project-report.html">V5 통합 마스터 보고서</a>
+        <a class="cta-secondary" href="./02_reports/architectural-pbr-pathtracing-engineering-report.html">ArchViz 광학·BVH 심층 보고서</a>
+        <a class="cta-secondary" href="https://github.com/hobby-programmer-5000/voxel-penthouse-hyperrealism-studio/releases/tag/v5.0.0">v5.0.0 번들(.zip) 다운로드</a>
+      </div>
+      <div class="stat-strip">
+        <div>
+          <div class="stat-val">79,994 tris</div>
+          <p class="stat-desc">WebGL 2.0 DataTexture 직렬화 SAH BVH 광선추적 삼각형 수</p>
+        </div>
+        <div>
+          <div class="stat-val">13.01 s</div>
+          <p class="stat-desc">RTX 2070 + Chrome 기준 D3D11 FXC 우버 셰이더 콜드 부팅</p>
+        </div>
+        <div>
+          <div class="stat-val">19 / 19</div>
+          <p class="stat-desc">실제 GPU 렌더링·드래그·메모리 무누수 RLVR 진단 게이트 통과</p>
+        </div>
+        <div>
+          <div class="stat-val">0 / 100</div>
+          <p class="stat-desc">4종 HTML 리포트·5종 명세 AI 슬롭 점수 및 DOI 인용 오류 0건</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="sec" aria-labelledby="sec-showcase">
+      <h2 id="sec-showcase">NVIDIA GeForce RTX 2070 실렌더링 플레이트</h2>
+      <p>모든 캡처는 실제 Google Chrome WebGL 2.0 하드웨어 컨텍스트에서 렌더링한 <span class="mono">1440×900</span> 원본 버퍼와 V4 대비 V5 광학 개선 비교 시트입니다.</p>
+      <div class="showcase-grid">
+        <figure>
+          <a href="./03_screenshots/v5_interior_4room_showcase.png">
+            <img src="./03_screenshots/v5_interior_4room_showcase.png" alt="거실, 주방, 마스터 침실 골든아워, 서재를 담은 V5 실내 4실 실렌더링 쇼케이스" loading="lazy">
+          </a>
+          <figcaption>실내 눈높이 건축 사진 프리셋 4선 — 거실 헤링본 오크·주방 칼라카타 아일랜드·마스터 골든아워·서재 월넛 책장.</figcaption>
+        </figure>
+        <figure>
+          <a href="./03_screenshots/v4_vs_v5_photorealism_comparison.png">
+            <img src="./03_screenshots/v4_vs_v5_photorealism_comparison.png" alt="기존 V4 대비 최종 V5 하드웨어 MeshBVH 광선추적 전후 품질 비교" loading="lazy">
+          </a>
+          <figcaption>동일 204.2㎡ 펜트하우스 씬의 V4(박스형 가구·천장 부재) 대비 V5(우물천장 2800K 코브 조명·조형 가구·BVH GI) 전후 대조.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="sec-reports">
+      <h2 id="sec-reports">4종 검증 에디토리얼 리서치 &amp; 엔지니어링 보고서</h2>
+      <p>모든 보고서는 스크립트 없는 정적 HTML로 작성되었으며 WCAG AAA 명암비(<span class="mono">&gt;= 7.0:1</span>), SVG 좌표 경계 검증, 본문↔Sources 120건 1:1 인용 대조를 통과했습니다.</p>
+      <div class="cards-grid">
+        <article class="card">
+          <div>
+            <span class="card-tag">REPORT 01 · MASTER PROJECT REPORT</span>
+            <h3>V5 통합 마스터 프로젝트 보고서</h3>
+            <p>V4 스튜디오의 구조적 한계 5가지 해부, 인라인 <span class="mono">r187 + MeshBVH</span> 아키텍처 재설계, 4회차 시각 검수 루프 기록, 시나리오별 GPU 텔레메트리와 V4 vs V5 픽셀 비교를 수록했습니다.</p>
+          </div>
+          <div><a href="./02_reports/voxel-studio-master-project-report.html">마스터 보고서 열기 →</a></div>
+        </article>
+
+        <article class="card">
+          <div>
+            <span class="card-tag">REPORT 02 · ARCHVIZ PBR &amp; RAY-TRACING DEEP DIVE</span>
+            <h3>실사 건축 시각화 물리 광학·BVH 광선추적 심층 보고서</h3>
+            <p>렌더링 적분 방정식 분해, Jimenez 다중반사 알베도 보존 GTAO, 주기적 <span class="mono">256×256</span> 헤링본·칼라카타·부클레·Scharr 법선 합성, Windows ANGLE D3D11 <span class="mono">FXC</span> 컴파일 병목 해결 과정을 다룹니다.</p>
+          </div>
+          <div><a href="./02_reports/architectural-pbr-pathtracing-engineering-report.html">심층 엔지니어링 보고서 열기 →</a></div>
+        </article>
+
+        <article class="card">
+          <div>
+            <span class="card-tag">REPORT 03 · THREE.JS HYPERREALISM RESEARCH</span>
+            <h3>Three.js 하이퍼리얼리즘 리서치 보고서 (V5 확장판)</h3>
+            <p>10인의 크리에이터 시네마틱 웹 그래픽스 기법 분석에 더해 <span class="mono">three@0.187.0</span>, <span class="mono">three-mesh-bvh@0.10.0</span> 최신 명세와 SIGGRAPH 원전 광학 수식, RTX 2070 벤치마크 차트를 증보했습니다.</p>
+          </div>
+          <div><a href="./02_reports/threejs-hyperrealism-research-report.html">하이퍼리얼리즘 리서치 보고서 열기 →</a></div>
+        </article>
+
+        <article class="card">
+          <div>
+            <span class="card-tag">REPORT 04 · ARCHITECTURAL SPACE &amp; SHORTLIST</span>
+            <h3>건축 공간·일조·동선 연구 및 Top 10 경선 보고서</h3>
+            <p>84개 초기 후보에서 72개 고유 원장 구축, 블라인드 채점 및 반론 결선을 거쳐 도출한 상위 10개 아키텍처와 한국 주거 가구 치수·NOAA 태양 고도 수식·이중 렌더링 엔진 명세를 정리했습니다.</p>
+          </div>
+          <div><a href="./02_reports/voxel-room-research-report.html">공간·경선 보고서 열기 →</a></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="sec-specs">
+      <h2 id="sec-specs">설계 명세·서지 검증 및 소스 저장소</h2>
+      <ul class="spec-list">
+        <li><a href="./03_screenshots/real_webgl2_v5_contact_sheet.png">V5 9종 표준 뷰포트 전체 컨택트 시트 (<span class="mono">real_webgl2_v5_contact_sheet.png</span>)</a> — 거실·주방·마스터·서재·심야·단면도·드래그 중·틸트시프트 돌하우스·루프탑 9컷 원본 대조표.</li>
+        <li><a href="https://github.com/hobby-programmer-5000/voxel-penthouse-hyperrealism-studio/blob/main/04_docs_and_specs/REFERENCES_APA7_VERIFIED.md">APA 제7판 및 Crossref DOI 대조 검증 서지 (<span class="mono">REFERENCES_APA7_VERIFIED.md</span>)</a> — Cook &amp; Torrance (1982), Kajiya (1986), Fernando (2005), Walter et al. (2007), Heitz et al. (2016), Schied et al. (2017) 원전 매핑.</li>
+        <li><a href="https://github.com/hobby-programmer-5000/voxel-penthouse-hyperrealism-studio/blob/main/04_docs_and_specs/voxel-room-diorama-studio_spec.md">6학제 공간·물리·진단 및 V5 광학 아키텍처 명세서 (<span class="mono">voxel-room-diorama-studio_spec.md</span>)</a> — 공간 치수, 물리 검증, GLSL3 하이브리드 광선추적 파이프라인 명세.</li>
+        <li><a href="https://github.com/hobby-programmer-5000/voxel-penthouse-hyperrealism-studio">GitHub 소스 저장소 (<span class="mono">hobby-programmer-5000/voxel-penthouse-hyperrealism-studio</span>)</a> — V5 모듈 원본(<span class="mono">05_verification_and_scripts/v5_modules/</span>) 및 Puppeteer GPU E2E 검증 스위트 수록.</li>
+      </ul>
+    </section>
+
+    <section class="sec" aria-labelledby="sec-sources">
+      <h2 id="sec-sources">Sources</h2>
+      <ol class="sources-list">
+        <li><a href="https://github.com/hobby-programmer-5000/voxel-penthouse-hyperrealism-studio">GitHub Repository — hobby-programmer-5000/voxel-penthouse-hyperrealism-studio</a></li>
+        <li><a href="https://github.com/hobby-programmer-5000/voxel-penthouse-hyperrealism-studio/releases/tag/v5.0.0">GitHub Release v5.0.0 — voxel-hyperrealism-v5-photoreal-bundle.zip</a></li>
+        <li><a href="https://github.com/hobby-programmer-5000/voxel-penthouse-hyperrealism-studio/blob/main/04_docs_and_specs/REFERENCES_APA7_VERIFIED.md">Crossref-Verified Academic References (APA 7th) — REFERENCES_APA7_VERIFIED.md</a></li>
+        <li><a href="https://github.com/hobby-programmer-5000/voxel-penthouse-hyperrealism-studio/blob/main/04_docs_and_specs/voxel-room-diorama-studio_spec.md">Architecture &amp; V5 Optical Pipeline Specification — voxel-room-diorama-studio_spec.md</a></li>
+      </ol>
+    </section>
+
+    <footer>
+      Sky Penthouse &amp; Voxel Diorama Studio V5.0.0 · Self-Contained Inline Three.js r187 + WebGL 2.0 Hardware MeshBVH Ray-Tracing
+    </footer>
+  </main>
+</body>
+</html>

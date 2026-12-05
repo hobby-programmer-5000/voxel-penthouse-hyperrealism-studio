@@ -2,6 +2,15 @@
 
 본 패키지는 초기 6학제 공간 기획 선별(Shortlist)부터 204.2㎡ 6실 스카이 펜트하우스 구현, 최신 Three.js(`r187`) 및 `three-mesh-bvh`(`0.10.0`) 기반 하드웨어 WebGL 2.0 광선추적(BVH GI·소프트 반그림자)·절차적 PBR 합성 업그레이드, 그리고 실제 Google Chrome + NVIDIA GeForce RTX 2070 GPU 기반 4회차 시각 검수 및 자율 검증 루프(`loop-engineering`) 완료 산출물을 모두 수록합니다.
 
+## 라이브 데모 및 리포트 (GitHub Pages)
+
+- **포털 홈 (`index.html`):** https://hobby-programmer-5000.github.io/voxel-penthouse-hyperrealism-studio/
+- **3D 스카이 펜트하우스 & 복셀 디오라마 스튜디오 바로 실행:** https://hobby-programmer-5000.github.io/voxel-penthouse-hyperrealism-studio/01_app/voxel-room-diorama-studio.html
+- **V5 통합 마스터 프로젝트 보고서:** https://hobby-programmer-5000.github.io/voxel-penthouse-hyperrealism-studio/02_reports/voxel-studio-master-project-report.html
+- **실사 건축 시각화(ArchViz) 물리 광학·BVH 광선추적 심층 보고서:** https://hobby-programmer-5000.github.io/voxel-penthouse-hyperrealism-studio/02_reports/architectural-pbr-pathtracing-engineering-report.html
+- **Three.js 하이퍼리얼리즘 리서치 보고서 (V5 확장판):** https://hobby-programmer-5000.github.io/voxel-penthouse-hyperrealism-studio/02_reports/threejs-hyperrealism-research-report.html
+- **건축 공간·일조·동선 연구 및 Top 10 경선 보고서:** https://hobby-programmer-5000.github.io/voxel-penthouse-hyperrealism-studio/02_reports/voxel-room-research-report.html
+
 ## 폴더 구성 안내
 
 1. **`01_app/`**
