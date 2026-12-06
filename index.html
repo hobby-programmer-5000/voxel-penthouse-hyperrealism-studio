@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>스카이 펜트하우스 &amp; 복셀 디오라마 스튜디오 V5 — 라이브 포털 &amp; 검증 리포트</title>
+  <title>스카이 펜트하우스 &amp; 복셀 디오라마 스튜디오 V5.1 — 라이브 포털 &amp; 검증 리포트</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -248,33 +248,34 @@
 <body>
   <main>
     <header>
-      <span class="eyebrow">V5.0.0 · THREE.JS R187 + THREE-MESH-BVH 0.10.0 · WEBGL 2.0</span>
+      <span class="eyebrow">V5.1.0 · THREE.JS R187 + THREE-MESH-BVH 0.10.0 · WEBGL 2.0</span>
       <h1>스카이 펜트하우스 &amp; 복셀 디오라마 스튜디오</h1>
       <p class="deck">
-        외부 CDN 의존성 없이 단일 파일(<span class="mono">1,535.7 KB</span>)로 동작하는 인라인 <span class="mono">Three.js r187</span> 및 <span class="mono">three-mesh-bvh 0.10.0</span> 하드웨어 광선추적 건축 시각화 스튜디오와 4종 검증 리포트 포털입니다. <span class="mono">79,994</span>개 삼각형 SAH BVH를 WebGL 2.0 <span class="mono">DataTexture</span>로 직렬화하여 코사인 반구 간접광(GI), 태양 원반 소프트 반그림자, Hi-Z 화면 공간 반사(SSR), Jimenez 다중반사 알베도 보존 GTAO를 실시간 합성합니다.
+        외부 CDN 의존성 없이 단일 파일(<span class="mono">1,543.9 KB</span>)로 동작하는 인라인 <span class="mono">Three.js r187</span> 및 <span class="mono">three-mesh-bvh 0.10.0</span> 하드웨어 광선추적 건축 시각화 스튜디오와 5종 검증 리포트 포털입니다. <span class="mono">74,998</span>개 삼각형 2계층(정적 SAH + 동적 CENTER) BVH와 <span class="mono">303.1 KB</span> <span class="mono">RGBA8 DataTexture</span>로 코사인 반구 간접광(GI), 태양 원반 소프트 반그림자, Hi-Z 화면 공간 반사(SSR), 다중반사 알베도 보존 GTAO를 실시간 합성합니다.
       </p>
       <div class="cta-row">
         <a class="cta-primary" href="./01_app/voxel-room-diorama-studio.html">3D 스카이 펜트하우스 스튜디오 실행 →</a>
-        <a class="cta-secondary" href="./02_reports/voxel-studio-master-project-report.html">V5 통합 마스터 보고서</a>
+        <a class="cta-secondary" href="./02_reports/webgl2-bvh-optimization-research-report.html">V5.1 최적화 심층 보고서</a>
+        <a class="cta-secondary" href="./02_reports/voxel-studio-master-project-report.html">V5.1 통합 마스터 보고서</a>
         <a class="cta-secondary" href="./02_reports/architectural-pbr-pathtracing-engineering-report.html">ArchViz 광학·BVH 심층 보고서</a>
-        <a class="cta-secondary" href="https://github.com/hobby-programmer-5000/voxel-penthouse-hyperrealism-studio/releases/tag/v5.0.0">v5.0.0 번들(.zip) 다운로드</a>
+        <a class="cta-secondary" href="https://github.com/hobby-programmer-5000/voxel-penthouse-hyperrealism-studio/releases/tag/v5.1.0">v5.1.0 번들(.zip) 다운로드</a>
       </div>
       <div class="stat-strip">
         <div>
-          <div class="stat-val">79,994 tris</div>
-          <p class="stat-desc">WebGL 2.0 DataTexture 직렬화 SAH BVH 광선추적 삼각형 수</p>
+          <div class="stat-val">56 calls</div>
+          <p class="stat-desc">거실 수렴 구간 WebGL 드로우 콜 (-87.1%, 초기 434 → 154 → 56)</p>
         </div>
         <div>
-          <div class="stat-val">13.01 s</div>
-          <p class="stat-desc">RTX 2070 + Chrome 기준 D3D11 FXC 우버 셰이더 콜드 부팅</p>
+          <div class="stat-val">5.43 ms</div>
+          <p class="stat-desc">RTX 2070 카메라 회전 평균 프레임 시간 (184.2 FPS, 기존 9.18 ms)</p>
         </div>
         <div>
-          <div class="stat-val">19 / 19</div>
-          <p class="stat-desc">실제 GPU 렌더링·드래그·메모리 무누수 RLVR 진단 게이트 통과</p>
+          <div class="stat-val">303 KB</div>
+          <p class="stat-desc">1-텍셀/삼각형 RGBA8 BVH 알베도 텍스처 (-92.1%, 기존 3.84 MB)</p>
         </div>
         <div>
-          <div class="stat-val">0 / 100</div>
-          <p class="stat-desc">4종 HTML 리포트·5종 명세 AI 슬롭 점수 및 DOI 인용 오류 0건</p>
+          <div class="stat-val">20 / 20</div>
+          <p class="stat-desc">실제 GPU 렌더링·메모리 무누수·예산 검증 RLVR 진단 게이트 통과</p>
         </div>
       </div>
     </header>
@@ -283,6 +284,12 @@
       <h2 id="sec-showcase">NVIDIA GeForce RTX 2070 실렌더링 플레이트</h2>
       <p>모든 캡처는 실제 Google Chrome WebGL 2.0 하드웨어 컨텍스트에서 렌더링한 <span class="mono">1440×900</span> 원본 버퍼와 V4 대비 V5 광학 개선 비교 시트입니다.</p>
       <div class="showcase-grid">
+        <figure>
+          <a href="./03_screenshots/v51_optimized_living_and_cutaway_diptych.png">
+            <img src="./03_screenshots/v51_optimized_living_and_cutaway_diptych.png" alt="V5.1 계층 배칭 및 섀도우 동결 적용 후 거실 DC 56과 단면도 DC 158 실렌더링 대조 플레이트" loading="lazy">
+          </a>
+          <figcaption>V5.1 최적화 검증 플레이트 — 거실 수렴 구간 드로우 콜 56회(좌) 및 전체 펜트하우스 단면도 158회(우) RTX 2070 원본 캡처.</figcaption>
+        </figure>
         <figure>
           <a href="./03_screenshots/v5_interior_4room_showcase.png">
             <img src="./03_screenshots/v5_interior_4room_showcase.png" alt="거실, 주방, 마스터 침실 골든아워, 서재를 담은 V5 실내 4실 실렌더링 쇼케이스" loading="lazy">
@@ -295,34 +302,49 @@
           </a>
           <figcaption>동일 204.2㎡ 펜트하우스 씬의 V4(박스형 가구·천장 부재) 대비 V5(우물천장 2800K 코브 조명·조형 가구·BVH GI) 전후 대조.</figcaption>
         </figure>
+        <figure>
+          <a href="./03_screenshots/v5_terrace_and_night_diptych.png">
+            <img src="./03_screenshots/v5_terrace_and_night_diptych.png" alt="루프탑 석양 테라스와 22시 야간 실내 조명을 비교한 실렌더링 플레이트" loading="lazy">
+          </a>
+          <figcaption>루프탑 테라스 석양 파노라마 및 심야 22:00 실내 난색 간접조명(2800K 코브·샹들리에) 노출 전환 검증.</figcaption>
+        </figure>
       </div>
     </section>
 
     <section class="sec" aria-labelledby="sec-reports">
-      <h2 id="sec-reports">4종 검증 에디토리얼 리서치 &amp; 엔지니어링 보고서</h2>
-      <p>모든 보고서는 스크립트 없는 정적 HTML로 작성되었으며 WCAG AAA 명암비(<span class="mono">&gt;= 7.0:1</span>), SVG 좌표 경계 검증, 본문↔Sources 120건 1:1 인용 대조를 통과했습니다.</p>
+      <h2 id="sec-reports">5종 검증 에디토리얼 리서치 &amp; 엔지니어링 보고서</h2>
+      <p>모든 보고서는 스크립트 없는 정적 HTML로 작성되었으며 WCAG AAA 명암비(<span class="mono">&gt;= 7.0:1</span>), SVG 좌표 경계 검증, 본문↔Sources 1:1 인용 대조를 통과했습니다.</p>
       <div class="cards-grid">
         <article class="card">
           <div>
-            <span class="card-tag">REPORT 01 · MASTER PROJECT REPORT</span>
-            <h3>V5 통합 마스터 프로젝트 보고서</h3>
-            <p>V4 스튜디오의 구조적 한계 5가지 해부, 인라인 <span class="mono">r187 + MeshBVH</span> 아키텍처 재설계, 4회차 시각 검수 루프 기록, 시나리오별 GPU 텔레메트리와 V4 vs V5 픽셀 비교를 수록했습니다.</p>
+            <span class="card-tag">REPORT 01 · WEBGL2 &amp; MESHBVH OPTIMIZATION</span>
+            <h3>WebGL 2.0 · MeshBVH · D3D11 FXC 최적화 리서치 &amp; V5.1 검증 보고서</h3>
+            <p>재질별 정점 배칭(드로우 콜 <span class="mono">-87.1%</span>), 2계층 정적·동적 BVH 분리(드래그 재구축 <span class="mono">3.07×</span> 가속), <span class="mono">RGBA8</span> 알베도 압축(<span class="mono">-92.1%</span>), Pass 5+6 퓨전과 D3D11 <span class="mono">FXC</span> 역설 실험을 수록했습니다.</p>
+          </div>
+          <div><a href="./02_reports/webgl2-bvh-optimization-research-report.html">최적화 심층 보고서 열기 →</a></div>
+        </article>
+
+        <article class="card">
+          <div>
+            <span class="card-tag">REPORT 02 · MASTER PROJECT REPORT</span>
+            <h3>V5.1 통합 마스터 프로젝트 보고서</h3>
+            <p>V4 스튜디오의 구조적 한계 5가지 해부, 인라인 <span class="mono">r187 + MeshBVH</span> 아키텍처 재설계, V5.0 대비 V5.1 RTX 2070 최적화 텔레메트리와 전후 픽셀 비교를 수록했습니다.</p>
           </div>
           <div><a href="./02_reports/voxel-studio-master-project-report.html">마스터 보고서 열기 →</a></div>
         </article>
 
         <article class="card">
           <div>
-            <span class="card-tag">REPORT 02 · ARCHVIZ PBR &amp; RAY-TRACING DEEP DIVE</span>
+            <span class="card-tag">REPORT 03 · ARCHVIZ PBR &amp; RAY-TRACING DEEP DIVE</span>
             <h3>실사 건축 시각화 물리 광학·BVH 광선추적 심층 보고서</h3>
-            <p>렌더링 적분 방정식 분해, Jimenez 다중반사 알베도 보존 GTAO, 주기적 <span class="mono">256×256</span> 헤링본·칼라카타·부클레·Scharr 법선 합성, Windows ANGLE D3D11 <span class="mono">FXC</span> 컴파일 병목 해결 과정을 다룹니다.</p>
+            <p>렌더링 적분 방정식 분해, 다중반사 알베도 보존 GTAO, 주기적 <span class="mono">256×256</span> 헤링본·칼라카타·부클레·Scharr 법선 합성, Windows ANGLE D3D11 <span class="mono">FXC</span> 컴파일 병목 해결 과정을 다룹니다.</p>
           </div>
           <div><a href="./02_reports/architectural-pbr-pathtracing-engineering-report.html">심층 엔지니어링 보고서 열기 →</a></div>
         </article>
 
         <article class="card">
           <div>
-            <span class="card-tag">REPORT 03 · THREE.JS HYPERREALISM RESEARCH</span>
+            <span class="card-tag">REPORT 04 · THREE.JS HYPERREALISM RESEARCH</span>
             <h3>Three.js 하이퍼리얼리즘 리서치 보고서 (V5 확장판)</h3>
             <p>10인의 크리에이터 시네마틱 웹 그래픽스 기법 분석에 더해 <span class="mono">three@0.187.0</span>, <span class="mono">three-mesh-bvh@0.10.0</span> 최신 명세와 SIGGRAPH 원전 광학 수식, RTX 2070 벤치마크 차트를 증보했습니다.</p>
           </div>
@@ -331,7 +353,7 @@
 
         <article class="card">
           <div>
-            <span class="card-tag">REPORT 04 · ARCHITECTURAL SPACE &amp; SHORTLIST</span>
+            <span class="card-tag">REPORT 05 · ARCHITECTURAL SPACE &amp; SHORTLIST</span>
             <h3>건축 공간·일조·동선 연구 및 Top 10 경선 보고서</h3>
             <p>84개 초기 후보에서 72개 고유 원장 구축, 블라인드 채점 및 반론 결선을 거쳐 도출한 상위 10개 아키텍처와 한국 주거 가구 치수·NOAA 태양 고도 수식·이중 렌더링 엔진 명세를 정리했습니다.</p>
           </div>
@@ -344,9 +366,9 @@
       <h2 id="sec-specs">설계 명세·서지 검증 및 소스 저장소</h2>
       <ul class="spec-list">
         <li><a href="./03_screenshots/real_webgl2_v5_contact_sheet.png">V5 9종 표준 뷰포트 전체 컨택트 시트 (<span class="mono">real_webgl2_v5_contact_sheet.png</span>)</a> — 거실·주방·마스터·서재·심야·단면도·드래그 중·틸트시프트 돌하우스·루프탑 9컷 원본 대조표.</li>
-        <li><a href="https://github.com/hobby-programmer-5000/voxel-penthouse-hyperrealism-studio/blob/main/04_docs_and_specs/REFERENCES_APA7_VERIFIED.md">APA 제7판 및 Crossref DOI 대조 검증 서지 (<span class="mono">REFERENCES_APA7_VERIFIED.md</span>)</a> — Cook &amp; Torrance (1982), Kajiya (1986), Fernando (2005), Walter et al. (2007), Heitz et al. (2016), Schied et al. (2017) 원전 매핑.</li>
-        <li><a href="https://github.com/hobby-programmer-5000/voxel-penthouse-hyperrealism-studio/blob/main/04_docs_and_specs/voxel-room-diorama-studio_spec.md">6학제 공간·물리·진단 및 V5 광학 아키텍처 명세서 (<span class="mono">voxel-room-diorama-studio_spec.md</span>)</a> — 공간 치수, 물리 검증, GLSL3 하이브리드 광선추적 파이프라인 명세.</li>
-        <li><a href="https://github.com/hobby-programmer-5000/voxel-penthouse-hyperrealism-studio">GitHub 소스 저장소 (<span class="mono">hobby-programmer-5000/voxel-penthouse-hyperrealism-studio</span>)</a> — V5 모듈 원본(<span class="mono">05_verification_and_scripts/v5_modules/</span>) 및 Puppeteer GPU E2E 검증 스위트 수록.</li>
+        <li><a href="https://github.com/hobby-programmer-5000/voxel-penthouse-hyperrealism-studio/blob/main/04_docs_and_specs/REFERENCES_APA7_VERIFIED.md">APA 제7판 및 Crossref DOI 대조 검증 서지 (<span class="mono">REFERENCES_APA7_VERIFIED.md</span>)</a> — Cook &amp; Torrance (1982), Kajiya (1986), MacDonald &amp; Booth (1990), Fernando (2005), Wald (2007), Walter et al. (2007), Heitz et al. (2016), Schied et al. (2017) 8편 원전 매핑.</li>
+        <li><a href="https://github.com/hobby-programmer-5000/voxel-penthouse-hyperrealism-studio/blob/main/04_docs_and_specs/voxel-room-diorama-studio_spec.md">6학제 공간·물리·진단 및 V5.1 광학·최적화 아키텍처 명세서 (<span class="mono">voxel-room-diorama-studio_spec.md</span>)</a> — 공간 치수, 물리 검증, GLSL3 하이브리드 광선추적 및 V5.1 배칭·BVH 최적화 명세.</li>
+        <li><a href="https://github.com/hobby-programmer-5000/voxel-penthouse-hyperrealism-studio">GitHub 소스 저장소 (<span class="mono">hobby-programmer-5000/voxel-penthouse-hyperrealism-studio</span>)</a> — V5.1 모듈 원본(<span class="mono">05_verification_and_scripts/v5_modules/</span>) 및 Puppeteer GPU E2E 검증 스위트 수록.</li>
       </ul>
     </section>
 
@@ -354,14 +376,14 @@
       <h2 id="sec-sources">Sources</h2>
       <ol class="sources-list">
         <li><a href="https://github.com/hobby-programmer-5000/voxel-penthouse-hyperrealism-studio">GitHub Repository — hobby-programmer-5000/voxel-penthouse-hyperrealism-studio</a></li>
-        <li><a href="https://github.com/hobby-programmer-5000/voxel-penthouse-hyperrealism-studio/releases/tag/v5.0.0">GitHub Release v5.0.0 — voxel-hyperrealism-v5-photoreal-bundle.zip</a></li>
-        <li><a href="https://github.com/hobby-programmer-5000/voxel-penthouse-hyperrealism-studio/blob/main/04_docs_and_specs/REFERENCES_APA7_VERIFIED.md">Crossref-Verified Academic References (APA 7th) — REFERENCES_APA7_VERIFIED.md</a></li>
-        <li><a href="https://github.com/hobby-programmer-5000/voxel-penthouse-hyperrealism-studio/blob/main/04_docs_and_specs/voxel-room-diorama-studio_spec.md">Architecture &amp; V5 Optical Pipeline Specification — voxel-room-diorama-studio_spec.md</a></li>
+        <li><a href="https://github.com/hobby-programmer-5000/voxel-penthouse-hyperrealism-studio/releases/tag/v5.1.0">GitHub Release v5.1.0 — voxel-hyperrealism-v5-photoreal-bundle.zip</a></li>
+        <li><a href="https://github.com/hobby-programmer-5000/voxel-penthouse-hyperrealism-studio/blob/main/04_docs_and_specs/REFERENCES_APA7_VERIFIED.md">Crossref-Verified Academic References (APA 7th, 8 Papers) — REFERENCES_APA7_VERIFIED.md</a></li>
+        <li><a href="https://github.com/hobby-programmer-5000/voxel-penthouse-hyperrealism-studio/blob/main/04_docs_and_specs/voxel-room-diorama-studio_spec.md">Architecture &amp; V5.1 Optical/Optimization Pipeline Specification — voxel-room-diorama-studio_spec.md</a></li>
       </ol>
     </section>
 
     <footer>
-      Sky Penthouse &amp; Voxel Diorama Studio V5.0.0 · Self-Contained Inline Three.js r187 + WebGL 2.0 Hardware MeshBVH Ray-Tracing
+      Sky Penthouse &amp; Voxel Diorama Studio V5.1.0 · Self-Contained Inline Three.js r187 + WebGL 2.0 Hardware MeshBVH Ray-Tracing
     </footer>
   </main>
 </body>

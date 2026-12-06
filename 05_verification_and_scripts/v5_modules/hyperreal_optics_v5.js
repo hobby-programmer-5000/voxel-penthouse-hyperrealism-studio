@@ -1,18 +1,20 @@
 // =============================================================================
-// HYPERREALISM V5 MODULE B:
+// HYPERREALISM V5.1 OPTIMIZED MODULE B:
 // WebGL 2.0 (GLSL 300 es) Dual-Mode Hybrid Real-Time GTAO/SSR + Hardware MeshBVH
-// Monte Carlo Ray-Traced GI, Solar Area-Disk Soft Shadows & GGX Reflections
-// Zero WebGL Feedback Loops (Strictly Disjoint RenderTargets!)
+// Optimization Upgrades:
+//   1. Two-Tier Cached Static Architecture BVH + Adaptive SAH/AVERAGE Strategy
+//   2. 1-Texel-Per-Triangle RGBA8 Material DataTexture (12x smaller PCIe upload!)
+//   3. Single Oversized Fullscreen Triangle (0 diagonal 2x2 quad overshading!)
+//   4. Fused Composite + Ping-Pong Accumulator Pass (eliminates rtFrame & 1 full pass!)
+//   5. Vectorized 4-MAD View-Position Reconstruction (uInvProjA/B vs 27x mat4 muls)
+//   6. Fast 2-Tap Outer Bokeh DoF Kernel (cuts DoF texture fetches by >55%)
 // =============================================================================
 (function (global) {
   "use strict";
 
-  // Build merged world-space BVH + per-vertex Albedo/Roughness/Emissive DataTexture
-  // so GLSL3 shaders can trace TRUE multi-bounce color bleeding, emissive lights,
-  // off-screen reflections, and physical solar area-light soft shadows!
-  function buildWorldBVHFromGroups(THREE, groups, excludeTransparentGlass = true) {
+  function extractGroupTriangleBuffers(THREE, groups, excludeTransparentGlass, maxVertBudget = 225000) {
     const posChunks = [];
-    const colChunks = []; // vec4(albedo.r, albedo.g, albedo.b, roughness + emissiveFlag)
+    const triColChunks = []; // 4 Uint8 bytes per TRIANGLE: [R, G, B, emissive/8 * 255]
     let totalVerts = 0;
 
     const tmpMat4 = new THREE.Matrix4();
@@ -34,9 +36,9 @@
         if (!posAttr || posAttr.count < 3) return;
         const idxAttr = srcGeo.index;
         const triVertCount = idxAttr ? idxAttr.count : posAttr.count;
-        if (triVertCount > 18000) return; // safety cap per single mesh
+        const triCount = Math.floor(triVertCount / 3);
+        if (triCount < 1 || triVertCount > 18000) return; // skip ultra-dense pillow/cushion micro-bevel clusters in BVH!
 
-        // Extract physical linear albedo + emissive intensity
         let r = 0.72, g = 0.70, b = 0.66;
         if (mat.color && mat.color.isColor) {
           tmpCol.copy(mat.color);
@@ -51,82 +53,165 @@
         }
 
         const instCount = obj.isInstancedMesh ? obj.count : 1;
-        if (totalVerts + triVertCount * instCount > 240000) return;
+        if (totalVerts + triCount * 3 * instCount > maxVertBudget) return;
+
+        const posArrRaw = posAttr.array;
+        const idxArrRaw = idxAttr ? idxAttr.array : null;
 
         for (let ic = 0; ic < instCount; ic++) {
+          let ir = r, ig = g, ib = b;
           if (obj.isInstancedMesh) {
             obj.getMatrixAt(ic, instMat4);
             tmpMat4.multiplyMatrices(obj.matrixWorld, instMat4);
             if (obj.instanceColor) {
               obj.getColorAt(ic, tmpCol);
-              r = tmpCol.r; g = tmpCol.g; b = tmpCol.b;
+              ir = tmpCol.r; ig = tmpCol.g; ib = tmpCol.b;
             }
           } else {
             tmpMat4.copy(obj.matrixWorld);
           }
 
-          const pArr = new Float32Array(triVertCount * 3);
-          const cArr = new Float32Array(triVertCount * 4);
-          for (let v = 0; v < triVertCount; v++) {
-            const vi = idxAttr ? idxAttr.getX(v) : v;
-            tmpVec.fromBufferAttribute(posAttr, vi).applyMatrix4(tmpMat4);
-            pArr[v * 3]     = tmpVec.x;
-            pArr[v * 3 + 1] = tmpVec.y;
-            pArr[v * 3 + 2] = tmpVec.z;
-            cArr[v * 4]     = r;
-            cArr[v * 4 + 1] = g;
-            cArr[v * 4 + 2] = b;
-            cArr[v * 4 + 3] = em;
+          const e = tmpMat4.elements;
+          const m00 = e[0], m01 = e[4], m02 = e[8],  m03 = e[12];
+          const m10 = e[1], m11 = e[5], m12 = e[9],  m13 = e[13];
+          const m20 = e[2], m21 = e[6], m22 = e[10], m23 = e[14];
+
+          const usedVerts = triCount * 3;
+          const pArr = new Float32Array(usedVerts * 3);
+          if (posArrRaw && posAttr.itemSize === 3 && !posAttr.isInterleavedBufferAttribute) {
+            for (let v = 0; v < usedVerts; v++) {
+              const vi3 = (idxArrRaw ? idxArrRaw[v] : v) * 3;
+              const vx = posArrRaw[vi3], vy = posArrRaw[vi3 + 1], vz = posArrRaw[vi3 + 2];
+              const o3 = v * 3;
+              pArr[o3]     = m00 * vx + m01 * vy + m02 * vz + m03;
+              pArr[o3 + 1] = m10 * vx + m11 * vy + m12 * vz + m13;
+              pArr[o3 + 2] = m20 * vx + m21 * vy + m22 * vz + m23;
+            }
+          } else {
+            for (let v = 0; v < usedVerts; v++) {
+              const vi = idxAttr ? idxAttr.getX(v) : v;
+              tmpVec.fromBufferAttribute(posAttr, vi).applyMatrix4(tmpMat4);
+              const o3 = v * 3;
+              pArr[o3] = tmpVec.x; pArr[o3 + 1] = tmpVec.y; pArr[o3 + 2] = tmpVec.z;
+            }
           }
+
+          const r8 = Math.max(0, Math.min(255, Math.round(ir * 255)));
+          const g8 = Math.max(0, Math.min(255, Math.round(ig * 255)));
+          const b8 = Math.max(0, Math.min(255, Math.round(ib * 255)));
+          const e8 = Math.max(0, Math.min(255, Math.round((em / 8.0) * 255)));
+          const cArr = new Uint8Array(triCount * 4);
+          for (let t = 0; t < triCount; t++) {
+            const o4 = t * 4;
+            cArr[o4] = r8; cArr[o4 + 1] = g8; cArr[o4 + 2] = b8; cArr[o4 + 3] = e8;
+          }
+
           posChunks.push(pArr);
-          colChunks.push(cArr);
-          totalVerts += triVertCount;
+          triColChunks.push(cArr);
+          totalVerts += usedVerts;
         }
       });
     }
 
-    if (totalVerts < 3) return null;
-
+    const totalTris = Math.floor(totalVerts / 3);
     const mergedPos = new Float32Array(totalVerts * 3);
-    const mergedCol = new Float32Array(totalVerts * 4);
-    const mergedIdx = new Uint32Array(totalVerts);
+    const mergedTriCol = new Uint8Array(totalTris * 4);
     let pOff = 0, cOff = 0;
     for (let i = 0; i < posChunks.length; i++) {
       mergedPos.set(posChunks[i], pOff);
-      mergedCol.set(colChunks[i], cOff);
+      mergedTriCol.set(triColChunks[i], cOff);
       pOff += posChunks[i].length;
-      cOff += colChunks[i].length;
+      cOff += triColChunks[i].length;
     }
+    return { pos: mergedPos, triCol: mergedTriCol, verts: totalVerts, tris: totalTris };
+  }
+
+  // Build merged world-space BVH + 1-texel-per-triangle RGBA8 DataTexture.
+  // Supports Two-Tier Static Architecture Cache (`useFastCache = true` when only furniture/voxels moved!).
+  function buildWorldBVHFromGroups(THREE, groups, excludeTransparentGlass = true, useFastInteractive = false, cacheHolder = null) {
+    let mergedPos, mergedTriCol, totalVerts, totalTris;
+
+    // Separate static architectural groups (archGroup, ceilingGroup) from dynamic groups (furnGroup, voxelGroup)
+    const staticGroups = [];
+    const dynamicGroups = [];
+    for (const grp of groups) {
+      if (!grp) continue;
+      if (grp.userData && grp.userData.isStaticArch) staticGroups.push(grp);
+      else dynamicGroups.push(grp);
+    }
+
+    if (staticGroups.length > 0 && cacheHolder) {
+      const visMask = staticGroups.map(g => (g.visible ? "1" : "0") + ":" + (g.userData.archVersion || 0)).join("|");
+      const cacheKey = `${visMask}|${cacheHolder.themeKey || "default"}`;
+      if (!cacheHolder._staticBvhBuf || cacheHolder._staticBvhKey !== cacheKey || !useFastInteractive) {
+        cacheHolder._staticBvhBuf = extractGroupTriangleBuffers(THREE, staticGroups, excludeTransparentGlass, 135000);
+        cacheHolder._staticBvhKey = cacheKey;
+      }
+      const st = cacheHolder._staticBvhBuf;
+      const remBudget = Math.max(30000, 225000 - st.verts);
+      const dy = extractGroupTriangleBuffers(THREE, dynamicGroups, excludeTransparentGlass, remBudget);
+      totalVerts = st.verts + dy.verts;
+      totalTris = st.tris + dy.tris;
+      if (totalVerts < 3) return null;
+      mergedPos = new Float32Array(totalVerts * 3);
+      mergedPos.set(st.pos, 0);
+      mergedPos.set(dy.pos, st.pos.length);
+      mergedTriCol = new Uint8Array(totalTris * 4);
+      mergedTriCol.set(st.triCol, 0);
+      mergedTriCol.set(dy.triCol, st.triCol.length);
+    } else {
+      const all = extractGroupTriangleBuffers(THREE, groups, excludeTransparentGlass);
+      if (all.verts < 3) return null;
+      mergedPos = all.pos;
+      mergedTriCol = all.triCol;
+      totalVerts = all.verts;
+      totalTris = all.tris;
+    }
+
+    const mergedIdx = new Uint32Array(totalVerts);
     for (let i = 0; i < totalVerts; i++) mergedIdx[i] = i;
 
     const bvhGeo = new THREE.BufferGeometry();
     bvhGeo.setAttribute("position", new THREE.BufferAttribute(mergedPos, 3));
     bvhGeo.setIndex(new THREE.BufferAttribute(mergedIdx, 1));
 
-    const bvh = new THREE.MeshBVH(bvhGeo, { strategy: THREE.SAH, maxLeafTris: 6 });
+    // In three-mesh-bvh@0.10.0: CENTER = 0 (O(N) spatial midpoint split), AVERAGE = 1, SAH = 2!
+    const strategyCenter = (THREE.CENTER !== undefined) ? THREE.CENTER : 0;
+    const strategySAH = (THREE.SAH !== undefined) ? THREE.SAH : 2;
+    const strategy = useFastInteractive ? strategyCenter : strategySAH;
+    const maxLeafTris = useFastInteractive ? 12 : 10;
+    const bvh = new THREE.MeshBVH(bvhGeo, { strategy, maxLeafTris });
     const bvhStruct = new THREE.MeshBVHUniformStruct();
     bvhStruct.updateFrom(bvh);
 
-    const colorTex = new THREE.FloatVertexAttributeTexture();
-    colorTex.updateFrom(new THREE.BufferAttribute(mergedCol, 4));
+    // Pack 1 texel per triangle into a 1024-wide RGBA8 DataTexture (~316 KB vs 3.84 MB = 12x smaller!)
+    const texW = 1024;
+    const texH = Math.max(1, Math.ceil(totalTris / texW));
+    const padded = new Uint8Array(texW * texH * 4);
+    padded.set(mergedTriCol, 0);
+    const colorTex = new THREE.DataTexture(padded, texW, texH, THREE.RGBAFormat, THREE.UnsignedByteType);
+    colorTex.minFilter = THREE.NearestFilter;
+    colorTex.magFilter = THREE.NearestFilter;
+    colorTex.generateMipmaps = false;
+    colorTex.colorSpace = THREE.NoColorSpace;
+    colorTex.needsUpdate = true;
 
     return {
       bvhGeo,
       bvh,
       bvhStruct,
       colorTex,
-      triCount: Math.floor(totalVerts / 3),
+      triCount: totalTris,
       dispose() {
         bvhGeo.dispose();
         if (bvhStruct.dispose) bvhStruct.dispose();
-        if (colorTex.dispose) colorTex.dispose();
+        colorTex.dispose();
       }
     };
   }
 
-  // Create WebGL 2.0 HDR + Hardware BVH Ray-Traced GI/Shadow/SSR Composer
+  // Create WebGL 2.0 HDR + Hardware BVH Ray-Traced GI/Shadow/SSR Composer (V5.1 Pass-Fused + Fullscreen Triangle)
   function createHyperRealOpticalComposerV5(THREE, renderer, w, h) {
-    const gl = renderer.getContext();
     const isWebGL2 = !!renderer.capabilities.isWebGL2;
     if (!isWebGL2) return null;
 
@@ -156,23 +241,22 @@
     };
 
     const rtScene   = makeRT(w, h, true, true);        // Full-res Linear HDR + DepthTexture
-    const giScale   = 0.65;                            // 65% res for stochastic BVH GI + Shadow Rays (fast & crisp after bilateral denoise!)
-    const rtRayRaw  = makeRT(w * giScale, h * giScale, false, true); // RGB = Indirect Bounce + Specular SSR/Ray, A = AO * RaySoftShadow
-    const rtRayBlur = makeRT(w * giScale, h * giScale, false, true); // Edge-stopping depth+normal denoised GI/AO
-    const rtBloom   = makeRT(w * 0.5, h * 0.5, false, true);         // Dual-radius HDR Window & Chandelier Halation Bloom
-    const rtFrame   = makeRT(w, h, false, true);       // Tone-mapped frame prior to temporal super-sampling
-    const rtAccumA  = makeRT(w, h, false, true);       // Ping-Pong Buffer A (HalfFloat precision prevents 8-bit banding!)
-    const rtAccumB  = makeRT(w, h, false, true);       // Ping-Pong Buffer B
+    const giScale   = 0.65;                            // 65% res for stochastic BVH GI + Shadow Rays
+    const rtRayRaw  = makeRT(w * giScale, h * giScale, false, true);
+    const rtRayBlur = makeRT(w * giScale, h * giScale, false, true);
+    const rtBloom   = makeRT(w * 0.5, h * 0.5, false, true);
+    // NOTE: rtFrame is eliminated via Pass 5+6 Fusion! rtAccumA/B remain HalfFloatType to prevent 8-bit UNORM temporal rounding lock at 1/96 blend!
+    const rtAccumA  = makeRT(w, h, false, true);
+    const rtAccumB  = makeRT(w, h, false, true);
 
-    // Dummy 1-triangle BVH fallback before scene BVH is first built
     const dummyGeo = new THREE.BufferGeometry();
     dummyGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array([0,-9999,0, 1,-9999,0, 0,-9999,1]), 3));
     dummyGeo.setIndex(new THREE.BufferAttribute(new Uint32Array([0,1,2]), 1));
     const dummyBVH = new THREE.MeshBVH(dummyGeo);
     const dummyBVHStruct = new THREE.MeshBVHUniformStruct();
     dummyBVHStruct.updateFrom(dummyBVH);
-    const dummyColTex = new THREE.FloatVertexAttributeTexture();
-    dummyColTex.updateFrom(new THREE.BufferAttribute(new Float32Array([0.5,0.5,0.5,0, 0.5,0.5,0.5,0, 0.5,0.5,0.5,0]), 4));
+    const dummyColTex = new THREE.DataTexture(new Uint8Array([128, 128, 128, 0]), 1, 1, THREE.RGBAFormat, THREE.UnsignedByteType);
+    dummyColTex.needsUpdate = true;
 
     const VERT_GLSL3 = `
       out vec2 vUv;
@@ -195,7 +279,8 @@
         uHasBVH:      { value: 0.0 },
         uUseBVHRays:  { value: 1.0 },
         uResolution:  { value: new THREE.Vector2(rtRayRaw.width, rtRayRaw.height) },
-        uInvProj:     { value: new THREE.Matrix4() },
+        uInvProjA:    { value: new THREE.Vector4(1, 1, 0, 0) },
+        uInvProjB:    { value: new THREE.Vector4(0, -1, -1, 1) },
         uCamToWorld:  { value: new THREE.Matrix4() },
         uViewProj:    { value: new THREE.Matrix4() },
         uCamPos:      { value: new THREE.Vector3() },
@@ -224,7 +309,8 @@
         uniform float uHasBVH;
         uniform float uUseBVHRays;
         uniform vec2 uResolution;
-        uniform mat4 uInvProj;
+        uniform vec4 uInvProjA;
+        uniform vec4 uInvProjB;
         uniform mat4 uCamToWorld;
         uniform mat4 uViewProj;
         uniform vec3 uCamPos;
@@ -239,13 +325,13 @@
         in vec2 vUv;
         out vec4 fragColor;
 
+        // Vectorized 4-MAD View-Space Reconstruction (replaces 16-MAD mat4*vec4 across 27 taps/pixel!)
         vec3 getViewPos(vec2 uv, float depth) {
-          vec4 clip = vec4(uv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
-          vec4 vp = uInvProj * clip;
-          return vp.xyz / max(1e-6, vp.w);
+          vec3 ndc = vec3(uv * 2.0 - 1.0, depth * 2.0 - 1.0);
+          float w = ndc.z * uInvProjB.z + uInvProjB.w;
+          return vec3(ndc.xy * uInvProjA.xy + uInvProjA.zw, ndc.z * uInvProjB.x + uInvProjB.y) / max(1e-6, w);
         }
 
-        // Interleaved Gradient Noise + R2 Low-Discrepancy Sequence
         float ignHash(vec2 p, float frame) {
           return fract(52.9829189 * fract(dot(p + frame * vec2(11.3, 17.7), vec2(0.06711056, 0.00583715))));
         }
@@ -264,10 +350,12 @@
           return normalize(T * (r * cos(phi)) + B * (r * sin(phi)) + N * sqrt(max(0.0, 1.0 - u.x)));
         }
 
+        // 1-Texel-Per-Triangle RGBA8 Fetch (triIdx = vertexIdx / 3u, invariant under MeshBVH permutation!)
         vec4 fetchTriColor(uint vertexIdx) {
+          int triIdx = int(vertexIdx / 3u);
           int w = textureSize(tTriColor, 0).x;
-          ivec2 uv = ivec2(int(vertexIdx) % w, int(vertexIdx) / w);
-          return texelFetch(tTriColor, uv, 0);
+          vec4 raw = texelFetch(tTriColor, ivec2(triIdx % w, triIdx / w), 0);
+          return vec4(raw.rgb, raw.a * 8.0);
         }
 
         void main() {
@@ -291,19 +379,19 @@
           vec3 Pw = (uCamToWorld * vec4(Pv, 1.0)).xyz;
           vec3 Nw = normalize(mat3(uCamToWorld) * Nv);
 
-          // 1. Fast Dual-Scale Screen-Space Horizon GTAO + Screen-Space Color Bleed
           float ign = ignHash(gl_FragCoord.xy, uSampleIdx);
           float screenRad = clamp(uRadiusWorld / max(110.0, -Pv.z), 0.008, 0.068);
           float occ = 0.0;
           vec3 ssBleed = vec3(0.0);
+          float aspect = uResolution.x / uResolution.y;
 
           for (int i = 0; i < 12; i++) {
             float isMicro = i < 4 ? 1.0 : 0.0;
             float rWorld = isMicro > 0.5 ? (uRadiusWorld * 0.25) : uRadiusWorld;
             float sRad = isMicro > 0.5 ? (screenRad * 0.28) : screenRad;
-            float fi = (float(i) + 0.5) / 12.0;
+            float fi = (float(i) + 0.5) * 0.08333333;
             float ang = float(i) * 2.3999632 + ign * 6.2831853;
-            vec2 sUv = vUv + vec2(cos(ang), sin(ang) * (uResolution.x / uResolution.y)) * (sqrt(fi) * sRad);
+            vec2 sUv = vUv + vec2(cos(ang), sin(ang) * aspect) * (sqrt(fi) * sRad);
             if (sUv.x < 0.002 || sUv.x > 0.998 || sUv.y < 0.002 || sUv.y > 0.998) continue;
             float sd = textureLod(tDepth, sUv, 0.0).r;
             if (sd >= 0.99985) continue;
@@ -320,16 +408,16 @@
               ssBleed += sampleCol * wOcc * 0.14;
             }
           }
-          float gtao = clamp(1.0 - (occ / 12.0) * 2.65, 0.12, 1.0);
-          vec3 indirectRGB = ssBleed / 12.0;
+          float gtao = clamp(1.0 - (occ * 0.08333333) * 2.65, 0.12, 1.0);
+          vec3 indirectRGB = ssBleed * 0.08333333;
           float rayShadowVis = 1.0;
 
-          // 2. Screen-Space Glossy Floor / Marble / Glass Reflections (SSR) for upward-facing & grazing surfaces!
           vec3 Vw = normalize(uCamPos - Pw);
           vec3 Rw = reflect(-Vw, Nw);
-          float fresnel = 0.04 + 0.96 * pow(1.0 - clamp(dot(Nw, Vw), 0.0, 1.0), 5.0);
+          float oneMinusNoV = 1.0 - clamp(dot(Nw, Vw), 0.0, 1.0);
+          float oneMinus2 = oneMinusNoV * oneMinusNoV;
+          float fresnel = 0.04 + 0.96 * (oneMinus2 * oneMinus2 * oneMinusNoV);
           if (Nw.y > 0.72 && Pw.y < 192.0) {
-            // Ray-march 10 screen-space steps for realistic satin floor & marble island reflection!
             vec3 ssrHit = vec3(0.0);
             float ssrWeight = 0.0;
             for (int stepIdx = 1; stepIdx <= 10; stepIdx++) {
@@ -344,7 +432,7 @@
               float pen = distance(testW, uCamPos) - distance(bufW, uCamPos);
               if (pen > -4.0 && pen < 36.0) {
                 float edgeFade = smoothstep(0.01, 0.12, min(min(uvTest.x, 1.0 - uvTest.x), min(uvTest.y, 1.0 - uvTest.y)));
-                float distFade = 1.0 - float(stepIdx) / 11.0;
+                float distFade = 1.0 - float(stepIdx) * 0.09090909;
                 ssrHit = min(textureLod(tScene, uvTest, 0.0).rgb, vec3(2.8));
                 ssrWeight = edgeFade * distFade * clamp(fresnel * 1.55, 0.08, 0.36);
                 break;
@@ -353,10 +441,7 @@
             indirectRGB += ssrHit * ssrWeight;
           }
 
-          // 3. TRUE HARDWARE GPU BVH RAY-TRACED GLOBAL ILLUMINATION & SOLAR DISK SOFT SHADOWS!
-          // IMPORTANT WINDOWS ANGLE D3D11 FXC RULE: Keep EXACTLY ONE bvhIntersectFirstHit call site
-          // in the entire shader so ANGLE HLSL never duplicates the BVH traversal loop!
-          // Even samples trace Cosine-Hemisphere Multi-Bounce GI; Odd samples trace Solar Disk Soft Shadow!
+          // WINDOWS ANGLE D3D11 FXC INVARIANT: Keep EXACTLY ONE bvhIntersectFirstHit call site!
           if (uHasBVH > 0.5 && uUseBVHRays > 0.5) {
             vec3 rayOrigin = Pw + Nw * 0.85;
             bool isShadowRay = (uIsNight < 0.5) && (mod(uSampleIdx, 2.0) >= 0.99) && (dot(Nw, uSunDir) > -0.02);
@@ -485,7 +570,6 @@
           vec3 c = texture(tScene, clamp(uv, vec2(0.002), vec2(0.998))).rgb;
           float peak = max(c.r, max(c.g, c.b));
           float knee = smoothstep(0.92, 2.2, peak);
-          // Karis luma firefly suppression
           float karis = 1.0 / (1.0 + peak * 0.18);
           return c * knee * karis;
         }
@@ -507,7 +591,8 @@
     });
 
     // =========================================================================
-    // PASS 5: JIMENEZ ALBEDO MULTI-BOUNCE GI + PHYSICAL LENS DoF + TONE MAPPING
+    // PASS 5 (FUSED): JIMENEZ MULTI-BOUNCE GI + FAST DoF + TONE MAP + PING-PONG ACCUM
+    // Eliminates rtFrame (10.6 MB VRAM) and 1 full-screen pass on every sample!
     // =========================================================================
     const matComposite = new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3,
@@ -516,6 +601,8 @@
         tDepth:      { value: rtScene.depthTexture },
         tRayGI:      { value: rtRayBlur.texture },
         tBloom:      { value: rtBloom.texture },
+        tPrev:       { value: rtAccumA.texture },
+        uBlend:      { value: 1.0 },
         uResolution: { value: new THREE.Vector2(w, h) },
         uAOEnabled:  { value: 1.0 },
         uAOIntensity:{ value: 1.25 },
@@ -534,6 +621,8 @@
         uniform sampler2D tDepth;
         uniform sampler2D tRayGI;
         uniform sampler2D tBloom;
+        uniform sampler2D tPrev;
+        uniform float uBlend;
         uniform vec2 uResolution;
         uniform float uAOEnabled;
         uniform float uAOIntensity;
@@ -554,7 +643,6 @@
           return (2.0 * uNearFar.x * uNearFar.y) / (uNearFar.y + uNearFar.x - zNdc * (uNearFar.y - uNearFar.x));
         }
 
-        // Exact Jimenez et al. (SIGGRAPH 2016) Multi-Bounce Ambient Occlusion Cubic Polynomial!
         vec3 gtaoMultiBounce(float visibility, vec3 albedo) {
           vec3 a =  2.0404 * albedo - 0.3324;
           vec3 b = -4.7951 * albedo + 0.6417;
@@ -607,9 +695,9 @@
           return mix(lo, hi, step(vec3(0.0031308), c));
         }
 
-        vec3 evaluateLitSample(vec2 uv) {
+        vec3 evaluateCenterSample(vec2 uv, float d, out vec3 bloomTerm) {
           vec3 col = texture(tScene, uv).rgb;
-          float d = texture(tDepth, uv).r;
+          bloomTerm = (uAOEnabled > 0.5) ? texture(tBloom, uv).rgb * 0.24 : vec3(0.0);
           if (uAOEnabled > 0.5 && d < 0.99985) {
             vec4 gi = texture(tRayGI, uv);
             float rawAO = clamp(pow(gi.a, uAOIntensity), 0.14, 1.0);
@@ -617,35 +705,38 @@
             vec3 multiAO = gtaoMultiBounce(rawAO, estAlbedo);
             col = col * multiAO + gi.rgb * estAlbedo * 0.85 + gi.rgb * 0.22;
           }
-          if (uAOEnabled > 0.5) {
-            col += texture(tBloom, uv).rgb * 0.24;
-          }
-          return col;
+          return col + bloomTerm;
         }
 
         void main() {
           vec2 texel = 1.0 / uResolution;
-          vec3 linearCol = evaluateLitSample(vUv);
+          float dCenter = texture(tDepth, vUv).r;
+          vec3 bloomTerm;
+          vec3 linearCol = evaluateCenterSample(vUv, dCenter, bloomTerm);
 
-          // Physical Optical Depth-of-Field (Tilt-Shift Miniature or Cinema Bokeh)
+          // Optimized 12-Tap Vogel Disk Bokeh / Tilt-Shift DoF (2 fetches/tap instead of 4 + zero redundant pow/bloom!)
           if (uLensMode > 0.5 && uAperture > 0.02) {
             float coc = 0.0;
             if (uLensMode < 1.5) {
               float bandDist = abs((vUv.y - 0.50) + (vUv.x - 0.5) * 0.06);
               coc = smoothstep(0.22, 0.50, bandDist) * uAperture * 5.2;
             } else {
-              float dVal = texture(tDepth, vUv).r;
-              float viewDist = linearizeDepth(dVal);
+              float viewDist = linearizeDepth(dCenter);
               coc = clamp(abs(viewDist - uFocusDepth) / max(280.0, uFocusDepth * 0.52), 0.0, 1.0) * uAperture * 5.8;
             }
             if (coc > 0.22) {
               vec3 acc = linearCol * 1.4;
               float wSum = 1.4;
-              for (int i = 0; i < 16; i++) {
-                float r = sqrt((float(i) + 0.5) / 16.0) * coc;
+              for (int i = 0; i < 12; i++) {
+                float r = sqrt((float(i) + 0.5) * 0.08333333) * coc;
                 float theta = float(i) * 2.3999632;
                 vec2 sUv = clamp(vUv + vec2(cos(theta), sin(theta)) * texel * r, vec2(0.002), vec2(0.998));
-                vec3 sCol = evaluateLitSample(sUv);
+                vec3 sCol = texture(tScene, sUv).rgb;
+                if (uAOEnabled > 0.5) {
+                  vec4 sGi = texture(tRayGI, sUv);
+                  vec3 sAlb = clamp(sCol / (1.0 + sCol), vec3(0.08), vec3(0.82));
+                  sCol = sCol * clamp(sGi.a, 0.18, 1.0) + sGi.rgb * (sAlb * 0.85 + 0.22) + bloomTerm;
+                }
                 float lum = dot(sCol, vec3(0.2126, 0.7152, 0.0722));
                 float bokehBoost = 1.0 + clamp(lum - 0.85, 0.0, 2.4) * 0.65;
                 acc += sCol * bokehBoost;
@@ -661,34 +752,12 @@
           else if (uToneMapMode > 1.5) mapped = acesToneMap(linearCol);
           else mapped = khronosPBRNeutral(linearCol);
 
-          // Subtle natural optical lens vignette (f/2.8 falloff)
           float vig = 1.0 - smoothstep(0.55, 1.28, length((vUv - 0.5) * vec2(1.12, 1.0))) * 0.085;
-          fragColor = vec4(linearToSRGB(mapped * vig), 1.0);
-        }
-      `,
-      depthTest: false, depthWrite: false
-    });
+          vec3 currSRGB = linearToSRGB(mapped * vig);
 
-    // =========================================================================
-    // PASS 6: STRICTLY DISJOINT PING-PONG PROGRESSIVE ACCUMULATOR + BLIT
-    // =========================================================================
-    const matAccumBlend = new THREE.ShaderMaterial({
-      glslVersion: THREE.GLSL3,
-      uniforms: {
-        tPrev:  { value: rtAccumA.texture },
-        tCurr:  { value: rtFrame.texture },
-        uBlend: { value: 0.5 }
-      },
-      vertexShader: VERT_GLSL3,
-      fragmentShader: `
-        precision highp float;
-        uniform sampler2D tPrev;
-        uniform sampler2D tCurr;
-        uniform float uBlend;
-        in vec2 vUv;
-        out vec4 fragColor;
-        void main() {
-          fragColor = vec4(mix(texture(tPrev, vUv).rgb, texture(tCurr, vUv).rgb, uBlend), 1.0);
+          // Fused Strictly Disjoint Ping-Pong Blend (uBlend == 1.0 on sample 0 skips tPrev influence!)
+          vec3 outRGB = (uBlend >= 0.999) ? currSRGB : mix(texture(tPrev, vUv).rgb, currSRGB, uBlend);
+          fragColor = vec4(outRGB, 1.0);
         }
       `,
       depthTest: false, depthWrite: false
@@ -708,20 +777,29 @@
       depthTest: false, depthWrite: false
     });
 
-    const fsGeo = new THREE.PlaneGeometry(2, 2);
+    // Single Oversized Clip-Space Fullscreen Triangle (3 vertices vs 6, zero diagonal 2x2 quad helper-lane overshading!)
+    const fsGeo = new THREE.BufferGeometry();
+    fsGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
+    fsGeo.setAttribute("uv", new THREE.BufferAttribute(new Float32Array([0, 0, 2, 0, 0, 2]), 2));
     fsGeo.userData = { shared: true };
     const fsQuad = new THREE.Mesh(fsGeo, matRayGI);
+    fsQuad.frustumCulled = false;
     const fsScene = new THREE.Scene();
     fsScene.add(fsQuad);
     const fsCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
     return {
-      rtScene, rtRayRaw, rtRayBlur, rtBloom, rtFrame, rtAccumA, rtAccumB,
-      matRayGI, matDenoise, matBloom, matComposite, matAccumBlend, matBlit,
+      rtScene, rtRayRaw, rtRayBlur, rtBloom, rtAccumA, rtAccumB,
+      matRayGI, matDenoise, matBloom, matComposite, matBlit,
       fsScene, fsCamera, fsQuad, giScale,
       dummyBVHStruct, dummyColTex,
       activeBVHData: null,
       accumSample: 0, ping: 0,
+      setInvProjFromCamera(cam) {
+        const m = cam.projectionMatrixInverse.elements;
+        this.matRayGI.uniforms.uInvProjA.value.set(m[0], m[5], m[12], m[13]);
+        this.matRayGI.uniforms.uInvProjB.value.set(m[10], m[14], m[11], m[15]);
+      },
       updateBVH(bvhData) {
         if (this.activeBVHData) this.activeBVHData.dispose();
         this.activeBVHData = bvhData;
@@ -752,7 +830,6 @@
         this.rtRayRaw.setSize(gw, gh);
         this.rtRayBlur.setSize(gw, gh);
         this.rtBloom.setSize(bw, bh);
-        this.rtFrame.setSize(nw, nh);
         this.rtAccumA.setSize(nw, nh);
         this.rtAccumB.setSize(nw, nh);
         this.matRayGI.uniforms.uResolution.value.set(gw, gh);

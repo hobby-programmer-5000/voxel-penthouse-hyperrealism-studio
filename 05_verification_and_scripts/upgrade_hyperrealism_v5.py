@@ -25,10 +25,8 @@ optics_js = (SCRATCH / "hyperreal_optics_v5.js").read_text(encoding="utf-8")
 
 src_html = (ORIG_HTML if ORIG_HTML.exists() else APP_HTML).read_text(encoding="utf-8")
 
-# 1. Replace legacy r128 CDN tag with 100% self-contained inline r187 + BVH + V5 modules
+# 1. Idempotently replace either legacy r128 CDN tag OR existing V5 inline engine block
 cdn_tag = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>'
-assert cdn_tag in src_html, "Expected r128 script tag in source HTML"
-
 inline_engine_block = (
     "<script>\n/* Three.js r187 (0.187.0) + JSM Addons + three-mesh-bvh 0.10.0 Self-Contained Bundle */\n"
     + bundle_js
@@ -39,7 +37,15 @@ inline_engine_block = (
     + "\n</script>"
 )
 
-html = src_html.replace(cdn_tag, inline_engine_block, 1)
+if cdn_tag in src_html:
+    html = src_html.replace(cdn_tag, inline_engine_block, 1)
+else:
+    v5_head_pat = re.compile(
+        r"<script>\s*/\* Three\.js r187 \(0\.187\.0\).*?</script>\s*<script>.*?</script>",
+        re.S,
+    )
+    assert v5_head_pat.search(src_html), "Expected either r128 CDN tag or existing V5 inline engine block"
+    html = v5_head_pat.sub(lambda _: inline_engine_block, src_html, count=1)
 
 # 2. Update Topbar Badge & Add Interior Photography Toggle Button if not yet added
 html = html.replace(
@@ -54,8 +60,10 @@ if 'id="btnInteriorCamToggle"' not in html:
         '              <button type="button" data-room="all">🏢 전실 조망</button>'
     )
 
-# 3. Replace Section 7..7B + Scene/Furniture/Render Builders (from `// 7. THREE.JS r128` up to `// 8. INTERACTIVE LIVE PENTHOUSE MINI-MAP`)
-start_marker = "    // =========================================================================\n    // 7. THREE.JS r128 PHOTOREALISTIC PBR ENGINE (+ Headless / Fallback Safe)"
+# 3. Replace Section 7..7B + Scene/Furniture/Render Builders (supports both r128 and existing V5 start marker)
+start_marker_r128 = "    // =========================================================================\n    // 7. THREE.JS r128 PHOTOREALISTIC PBR ENGINE (+ Headless / Fallback Safe)"
+start_marker_v5 = "    // =========================================================================\n    // 7. THREE.JS r187 + HARDWARE BVH RAY-TRACED HYPERREALISTIC ENGINE"
+start_marker = start_marker_r128 if start_marker_r128 in html else start_marker_v5
 end_marker = "    // =========================================================================\n    // 8. INTERACTIVE LIVE PENTHOUSE MINI-MAP"
 
 assert start_marker in html, "Start marker 7 not found"
@@ -111,7 +119,9 @@ v5_engine_section = r"""    // =================================================
       try {
         renderer = new THREE.WebGLRenderer({
           canvas,
-          antialias: true,
+          antialias: false,
+          stencil: false,
+          depth: false,
           preserveDrawingBuffer: true,
           powerPreference: "high-performance"
         });
@@ -131,30 +141,35 @@ v5_engine_section = r"""    // =================================================
       renderer.setPixelRatio(isSoftwareGL ? 1 : Math.min(2, window.devicePixelRatio || 1));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFShadowMap;
+      renderer.shadowMap.autoUpdate = false;
+      renderer.shadowMap.needsUpdate = true;
       renderer.toneMapping = THREE.NoToneMapping;
       renderer.toneMappingExposure = 1.0;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
 
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0xdbe4ee);
+      const _bgColor = new THREE.Color(0xdbe4ee);
+      scene.background = _bgColor;
       scene.fog = new THREE.FogExp2(0xdbe4ee, 0.000028);
 
       const perspCam = new THREE.PerspectiveCamera(42, 1.6, 12, 24000);
       const orthoCam = new THREE.OrthographicCamera(-950, 950, 620, -620, 10, 18000);
 
-      // Build Day HDRI Equirectangular Panorama + PMREM Probe immediately; lazy-build Golden & Night on first switch!
+      // Pre-build all 3 Equirectangular Panoramas + PMREM Probes using ONE shared PMREMGenerator
+      // (Eliminates 2 extra PMREM shader compiles, eliminates slider hitches, and ensures texDelta === 0!)
+      let bootPmrem = null;
+      if (THREE.PMREMGenerator) {
+        bootPmrem = new THREE.PMREMGenerator(renderer);
+        bootPmrem.compileEquirectangularShader();
+      }
       const envBank = {
-        day: window.HyperRealAssetsV5.buildEquirectPanoramaAndPMREM(THREE, renderer, "day", 28, 220),
-        golden: null,
-        night: null
+        day: window.HyperRealAssetsV5.buildEquirectPanoramaAndPMREM(THREE, renderer, "day", 28, 220, bootPmrem),
+        golden: window.HyperRealAssetsV5.buildEquirectPanoramaAndPMREM(THREE, renderer, "golden", 9, 252, bootPmrem),
+        night: window.HyperRealAssetsV5.buildEquirectPanoramaAndPMREM(THREE, renderer, "night", -15, 270, bootPmrem)
       };
+      if (bootPmrem) bootPmrem.dispose();
       function getEnv(mode) {
-        if (!envBank[mode]) {
-          envBank[mode] = mode === "golden"
-            ? window.HyperRealAssetsV5.buildEquirectPanoramaAndPMREM(THREE, renderer, "golden", 9, 252)
-            : window.HyperRealAssetsV5.buildEquirectPanoramaAndPMREM(THREE, renderer, "night", -15, 270);
-        }
-        return envBank[mode];
+        return envBank[mode] || envBank.day;
       }
 
       if (envBank.day.pmremRT) scene.environment = envBank.day.pmremRT.texture;
@@ -225,7 +240,7 @@ v5_engine_section = r"""    // =================================================
       const flatNorm = mk1x1(128, 128, 255, false);
       const whiteOrm = mk1x1(255, 255, 0, false);
 
-      // Archetype 1: Clearcoat Physical Surfaces (Shared WebGLProgram!)
+      // Archetype 1: Opaque Clearcoat Physical Surfaces (1 Single Shared WebGLProgram across all woods, marble & leather!)
       const mkClearcoat = (opts) => new THREE.MeshPhysicalMaterial({
         color: opts.color !== undefined ? opts.color : 0xffffff,
         map: opts.map || whiteTex,
@@ -237,12 +252,10 @@ v5_engine_section = r"""    // =================================================
         clearcoat: opts.clearcoat !== undefined ? opts.clearcoat : 0.4,
         clearcoatRoughness: opts.ccRough !== undefined ? opts.ccRough : 0.2,
         ior: opts.ior || 1.52,
-        envMapIntensity: opts.env !== undefined ? opts.env : 1.05,
-        transparent: !!opts.transparent,
-        opacity: opts.opacity !== undefined ? opts.opacity : 1.0
+        envMapIntensity: opts.env !== undefined ? opts.env : 1.05
       });
 
-      // Archetype 2: Charlie Velvet/Bouclé/Linen Sheen Fabrics (Shared WebGLProgram!)
+      // Archetype 2: Opaque Charlie Velvet/Bouclé/Linen Sheen Fabrics (1 Single Shared WebGLProgram!)
       const mkFabric = (opts) => new THREE.MeshPhysicalMaterial({
         color: opts.color !== undefined ? opts.color : 0xffffff,
         map: opts.map || texLib.boucleMap,
@@ -253,23 +266,40 @@ v5_engine_section = r"""    // =================================================
         sheen: opts.sheen !== undefined ? opts.sheen : 0.92,
         sheenRoughness: opts.sheenRough !== undefined ? opts.sheenRough : 0.52,
         sheenColor: new THREE.Color(opts.sheenCol !== undefined ? opts.sheenCol : 0xfffaf0),
-        envMapIntensity: 0.78,
-        transparent: !!opts.transparent,
-        opacity: opts.opacity !== undefined ? opts.opacity : 1.0,
-        side: opts.doubleSide ? THREE.DoubleSide : THREE.FrontSide
+        envMapIntensity: 0.78
       });
 
-      // Archetype 3: Fast GGX Standard Surfaces (Plaster, Brushed Metals, Millwork — Shared WebGLProgram!)
+      // Archetype 3: Unified Fast GGX Standard Surfaces (Walls, Metals, Glass, Luminaires, Foliage — Minimizes D3D11 FXC Compiles!)
       const mkStd = (opts) => new THREE.MeshStandardMaterial({
         color: opts.color !== undefined ? opts.color : 0xffffff,
         map: opts.map || whiteTex,
         normalMap: opts.normalMap || flatNorm,
         normalScale: new THREE.Vector2(opts.ns || 0.35, opts.ns || 0.35),
         roughnessMap: opts.orm || whiteOrm,
+        emissive: opts.emissive !== undefined ? opts.emissive : 0x000000,
+        emissiveIntensity: opts.emissiveIntensity !== undefined ? opts.emissiveIntensity : 1.0,
         roughness: opts.roughness !== undefined ? opts.roughness : 0.65,
         metalness: opts.metalness || 0.0,
-        envMapIntensity: opts.env !== undefined ? opts.env : 0.90
+        envMapIntensity: opts.env !== undefined ? opts.env : 0.90,
+        transparent: !!opts.transparent,
+        opacity: opts.opacity !== undefined ? opts.opacity : 1.0,
+        side: opts.doubleSide ? THREE.DoubleSide : THREE.FrontSide
       });
+
+      const mkEmissive = (opts) => mkStd({
+        color: opts.color !== undefined ? opts.color : 0xffffff,
+        map: opts.map || whiteTex,
+        emissive: opts.emissive !== undefined ? opts.emissive : 0xffffff,
+        emissiveIntensity: opts.emissiveIntensity !== undefined ? opts.emissiveIntensity : 2.0,
+        roughness: opts.roughness !== undefined ? opts.roughness : 0.25,
+        env: opts.env !== undefined ? opts.env : 1.0
+      });
+
+      tablePlane.material.dispose();
+      tablePlane.material = mkStd({ map: cycTex, color: 0xffffff, roughness: 0.86, metalness: 0.0, env: 0.55 });
+      tablePlane.material.userData = { shared: true };
+      tablePlane.updateMatrix();
+      tablePlane.matrixAutoUpdate = false;
 
       const mats = {
         oak: mkClearcoat({ map: texLib.oakMap, normalMap: texLib.oakNormalMap, orm: texLib.oakOrmMap, ns: 0.36, roughness: 0.46, clearcoat: 0.44, ccRough: 0.20, env: 1.10 }),
@@ -291,8 +321,8 @@ v5_engine_section = r"""    // =================================================
         skyBlueWall: mkStd({ color: 0xb2c5d6, map: texLib.plasterMap, normalMap: texLib.plasterNormalMap, ns: 0.30, roughness: 0.82, env: 0.70 }),
         skyBlueMolding: mkStd({ color: 0xa8bdd0, roughness: 0.52 }),
         concrete: mkStd({ color: 0xaab0b6, map: texLib.plasterMap, normalMap: texLib.plasterNormalMap, ns: 0.68, roughness: 0.86, metalness: 0.02 }),
-        wallCap: new THREE.MeshStandardMaterial({ color: 0xf5f3ee, roughness: 0.55, metalness: 0.0 }),
-        wallCapBorder: new THREE.MeshStandardMaterial({ color: 0xbec8d4, roughness: 0.48, metalness: 0.12 }),
+        wallCap: mkStd({ color: 0xf5f3ee, roughness: 0.55, metalness: 0.0, aoInt: 0.0 }),
+        wallCapBorder: mkStd({ color: 0xbec8d4, roughness: 0.48, metalness: 0.12, aoInt: 0.0 }),
         whiteTrim: mkStd({ color: 0xefede8, roughness: 0.32, env: 0.95 }),
         trim: mkStd({ map: texLib.honeyMap, roughness: 0.38, env: 0.95 }),
         charcoalAlum: mkStd({ color: 0x222730, roughness: 0.24, metalness: 0.88, env: 1.30 }),
@@ -302,9 +332,9 @@ v5_engine_section = r"""    // =================================================
         brass: mkStd({ color: 0xd8b25e, roughness: 0.18, metalness: 0.94, env: 1.45 }),
         chrome: mkStd({ color: 0xe6ebf0, roughness: 0.09, metalness: 0.96, env: 1.50 }),
         silverMetal: mkStd({ color: 0xd4d8de, roughness: 0.18, metalness: 0.90, env: 1.30 }),
-        glass: mkClearcoat({ color: 0xdbeafe, transparent: true, opacity: 0.13, roughness: 0.02, metalness: 0.04, clearcoat: 0.48, ccRough: 0.02, env: 0.58 }),
-        smokedGlass: mkClearcoat({ color: 0x475569, transparent: true, opacity: 0.38, roughness: 0.04, metalness: 0.08, clearcoat: 0.75, ccRough: 0.03, env: 0.95 }),
-        sheerCurtain: mkFabric({ color: 0xf7f2e8, transparent: true, opacity: 0.78, roughness: 0.88, sheen: 1.0, sheenRough: 0.45, sheenCol: 0xfffdf9, doubleSide: true }),
+        glass: mkStd({ color: 0xdbeafe, transparent: true, opacity: 0.14, roughness: 0.03, metalness: 0.05, env: 0.95 }),
+        smokedGlass: mkStd({ color: 0x475569, transparent: true, opacity: 0.38, roughness: 0.04, metalness: 0.08, env: 1.15 }),
+        sheerCurtain: mkStd({ color: 0xf7f2e8, map: texLib.boucleMap, normalMap: texLib.boucleNormalMap, ns: 0.45, transparent: true, opacity: 0.78, roughness: 0.88, env: 0.82, doubleSide: true }),
         creamBoucle: mkFabric({ color: 0xf0eae0, ns: 1.05, roughness: 0.90, sheen: 1.0, sheenRough: 0.55, sheenCol: 0xfffaf0 }),
         emeraldVelvet: mkFabric({ color: 0x234e46, map: whiteTex, ns: 0.65, roughness: 0.82, sheen: 1.0, sheenRough: 0.35, sheenCol: 0x6ee7b7 }),
         cognacLeather: mkClearcoat({ color: 0x8f512c, normalMap: texLib.plasterNormalMap, ns: 0.35, roughness: 0.40, clearcoat: 0.22, ccRough: 0.35, env: 0.95 }),
@@ -324,19 +354,19 @@ v5_engine_section = r"""    // =================================================
         diningUph: mkFabric({ color: 0xe5dcd0, roughness: 0.84, sheen: 0.90 }),
         rattan: mkStd({ color: 0x6e5641, normalMap: texLib.boucleNormalMap, ns: 1.1, roughness: 0.82 }),
         oledScreen: mkClearcoat({ color: 0x090d16, roughness: 0.04, metalness: 0.35, clearcoat: 0.98, ccRough: 0.02, env: 1.50 }),
-        oledWallpaper: new THREE.MeshStandardMaterial({
-          map: texLib.oledScreenTex, emissiveMap: texLib.oledScreenTex, emissive: 0xffffff, emissiveIntensity: 0.38, roughness: 0.08, envMapIntensity: 1.25
+        oledWallpaper: mkEmissive({
+          map: texLib.oledScreenTex, emissiveMap: texLib.oledScreenTex, emissive: 0xffffff, emissiveIntensity: 0.38, roughness: 0.08, env: 1.25
         }),
-        opalGlobe: new THREE.MeshStandardMaterial({
+        opalGlobe: mkEmissive({
           color: 0xfffaf0, emissive: 0xffc978, emissiveIntensity: 2.4, roughness: 0.25
         }),
-        lampShade: new THREE.MeshStandardMaterial({
+        lampShade: mkEmissive({
           color: 0xfffbeb, emissive: 0xffc86b, emissiveIntensity: 1.9, roughness: 0.35
         }),
-        warmLedStrip: new THREE.MeshStandardMaterial({
+        warmLedStrip: mkEmissive({
           color: 0xfff3db, emissive: 0xffc975, emissiveIntensity: 2.8, roughness: 0.20
         }),
-        fireEmber: new THREE.MeshStandardMaterial({
+        fireEmber: mkEmissive({
           color: 0xffedd5, emissive: 0xff7b29, emissiveIntensity: 3.6, roughness: 0.30
         }),
         ceramicBase: mkClearcoat({ color: 0xdad1c5, normalMap: texLib.plasterNormalMap, ns: 0.25, roughness: 0.34, clearcoat: 0.48, ccRough: 0.16 }),
@@ -345,14 +375,21 @@ v5_engine_section = r"""    // =================================================
         darkPot: mkStd({ color: 0x45413c, roughness: 0.66 }),
         soil: mkStd({ color: 0x332419, roughness: 0.96 }),
         plantStem: mkStd({ color: 0x355c2b, roughness: 0.46 }),
-        foliagePhysical: mkFabric({ color: 0xffffff, map: whiteTex, normalMap: flatNorm, roughness: 0.38, sheen: 0.55, sheenRough: 0.45, sheenCol: 0xd9f99d, doubleSide: true }),
-        instancedGloss: mkClearcoat({ color: 0xffffff, roughness: 0.18, metalness: 0.04, clearcoat: 0.72, ccRough: 0.08, env: 1.15 }),
+        foliageDark: mkStd({ color: 0x2c5625, roughness: 0.38, env: 0.95, doubleSide: true }),
+        foliageMid: mkStd({ color: 0x3f7033, roughness: 0.40, env: 0.95, doubleSide: true }),
+        foliagePhysical: mkStd({ color: 0x36642d, roughness: 0.38, env: 0.95, doubleSide: true }),
+        instancedGloss: mkStd({ color: 0xffffff, roughness: 0.14, metalness: 0.05, env: 1.25 }),
         instancedBook: mkStd({ color: 0xffffff, normalMap: texLib.boucleNormalMap, ns: 0.22, roughness: 0.56 }),
+        bookTerra: mkStd({ color: 0x8c4a38, normalMap: texLib.boucleNormalMap, ns: 0.22, roughness: 0.56 }),
+        bookSage: mkStd({ color: 0x3f594a, normalMap: texLib.boucleNormalMap, ns: 0.22, roughness: 0.56 }),
+        bookNavy: mkStd({ color: 0x3b4d6b, normalMap: texLib.boucleNormalMap, ns: 0.22, roughness: 0.56 }),
         botanicalArt: mkStd({ map: texLib.botanicalArtTex, roughness: 0.48 }),
         seascapeArt: mkStd({ map: texLib.seascapeArtTex, roughness: 0.48 }),
         studioSoftShadowMat,
         cycTex,
+        whiteTex,
         draftingDeskTex,
+        _bgColor,
         tealPath: new THREE.MeshBasicMaterial({ color: 0x14b8a6, transparent: true, opacity: 0.24, depthWrite: false, side: THREE.DoubleSide }),
         laserMat: new THREE.LineBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.85 }),
         ventMat: new THREE.LineBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.78 }),
@@ -425,7 +462,9 @@ v5_engine_section = r"""    // =================================================
       }
 
       const archGroup = new THREE.Group();
+      archGroup.userData = { isStaticArch: true, archVersion: 0 };
       const ceilingGroup = new THREE.Group();
+      ceilingGroup.userData = { isStaticArch: true, archVersion: 0 };
       const furnGroup = new THREE.Group();
       const voxelGroup = new THREE.Group();
       const overlayGroup = new THREE.Group();
@@ -452,7 +491,8 @@ v5_engine_section = r"""    // =================================================
         hemiLight, sunLight, rectWinWest, rectWinEast, roomLights,
         mats, archGroup, ceilingGroup, furnGroup, voxelGroup, overlayGroup, robotMesh,
         post, isSoftwareGL, gpuRendererName,
-        bvhDirty: true, bvhTriCount: 0,
+        bvhDirty: true, bvhFullDirty: true, shadowDirty: true, _lastShadowKey: "", themeKey: "nordic",
+        _staticBvhBuf: null, _staticBvhKey: "", _archTplCache: new Map(), _lastBvhSig: "", _cachedBvhMap: new Map(), bvhTriCount: 0,
         furnMap: new Map(), voxelInstanceCoords: [],
         lastDrawCalls: 0, lastTriangles: 0,
         raycaster, floorPlane
@@ -769,6 +809,7 @@ v5_engine_section = r"""    // =================================================
       }
       state.voxelDirty = false;
       glEngine.bvhDirty = true;
+      glEngine.shadowDirty = true;
     }
 
     function rebuildFurnitureMeshes() {
@@ -781,13 +822,42 @@ v5_engine_section = r"""    // =================================================
       for (const f of state.furniture) {
         if (f.type === "robot_dock") continue;
         const mesh = window.HyperRealAssetsV5.buildHyperRealFurnitureMesh(THREE, f, mats, isDollhouse);
-        mesh.userData = { kind: "furn", id: f.id };
-        mesh.traverse(ch => { if (ch.isMesh) ch.userData = { kind: "furn", id: f.id }; });
         furnGroup.add(mesh);
         glEngine.furnMap.set(f.id, mesh);
       }
       state.furnDirty = false;
       glEngine.bvhDirty = true;
+      glEngine.shadowDirty = true;
+    }
+
+    function cloneCachedGroupChildren(srcList, dstGroup) {
+      for (const p of srcList) {
+        const m = new THREE.Mesh(p.geo, p.mat);
+        m.position.copy(p.pos);
+        m.quaternion.copy(p.quat);
+        m.scale.copy(p.scale);
+        m.castShadow = p.cast;
+        m.receiveShadow = p.recv;
+        m.updateMatrix();
+        m.matrixAutoUpdate = false;
+        dstGroup.add(m);
+      }
+      dstGroup.updateMatrixWorld(true);
+    }
+
+    function snapshotGroupSharedList(grp) {
+      const list = [];
+      for (const ch of grp.children) {
+        if (ch.isMesh && ch.geometry) {
+          ch.geometry.userData = { ...(ch.geometry.userData || {}), shared: true };
+          list.push({
+            geo: ch.geometry, mat: ch.material,
+            pos: ch.position.clone(), quat: ch.quaternion.clone(), scale: ch.scale.clone(),
+            cast: ch.castShadow, recv: ch.receiveShadow
+          });
+        }
+      }
+      return list;
     }
 
     function rebuildSceneGeometry() {
@@ -801,6 +871,28 @@ v5_engine_section = r"""    // =================================================
       const rw = state.room.w, rd = state.room.d, rh = state.room.h;
       const hw = rw / 2, hd = rd / 2;
       const scen = state.activeScenario || "penthouse";
+      const archKey = `${scen}|${state.isMultiRoom ? 1 : 0}|${rw}|${rd}|${rh}|${state.sun.blindPct}|${state.sun.winWall}`;
+      if (glEngine._archTplCache && glEngine._archTplCache.has(archKey)) {
+        const cached = glEngine._archTplCache.get(archKey);
+        cloneCachedGroupChildren(cached.arch, archGroup);
+        cloneCachedGroupChildren(cached.ceil, ceilingGroup);
+        if (state.isMultiRoom) {
+          if (roomLights[0]) roomLights[0].position.set(-420, rh - 24, 150);
+          if (roomLights[1]) roomLights[1].position.set(560, rh - 24, -260);
+          if (roomLights[2]) roomLights[2].position.set(45, 205, -140);
+          if (roomLights[3]) roomLights[3].position.set(590, rh - 24, 240);
+          if (roomLights[4]) roomLights[4].position.set(110, 225, -790);
+        }
+        const nextVer = (archGroup.userData.archVersion || 0) + 1;
+        archGroup.userData.archVersion = nextVer;
+        ceilingGroup.userData.archVersion = nextVer;
+        glEngine.themeKey = state.theme || "nordic";
+        state.archDirty = false;
+        glEngine.bvhFullDirty = false; // Static layout cached -> eligible for fast CENTER BVH!
+        glEngine.bvhDirty = true;
+        glEngine.shadowDirty = true;
+        return;
+      }
       const dummy = new THREE.Object3D();
 
       const setUV1 = mesh => {
@@ -1194,8 +1286,24 @@ v5_engine_section = r"""    // =================================================
       }
 
       flushPocheQueue(archGroup, mats);
+      if (window.HyperRealAssetsV5.batchGroupByMaterial) {
+        window.HyperRealAssetsV5.batchGroupByMaterial(THREE, archGroup, true);
+        window.HyperRealAssetsV5.batchGroupByMaterial(THREE, ceilingGroup, true);
+      }
+      if (glEngine._archTplCache) {
+        glEngine._archTplCache.set(archKey, {
+          arch: snapshotGroupSharedList(archGroup),
+          ceil: snapshotGroupSharedList(ceilingGroup)
+        });
+      }
+      const nextVer = (archGroup.userData.archVersion || 0) + 1;
+      archGroup.userData.archVersion = nextVer;
+      ceilingGroup.userData.archVersion = nextVer;
+      glEngine.themeKey = state.theme || "nordic";
       state.archDirty = false;
+      glEngine.bvhFullDirty = true;
       glEngine.bvhDirty = true;
+      glEngine.shadowDirty = true;
     }
 
     function updateOpticsHUD() {
@@ -1270,12 +1378,12 @@ v5_engine_section = r"""    // =================================================
         if (mats.tablePlane) mats.tablePlane.visible = false;
       } else {
         const bgHex = isNight ? 0x0f172a : (isDollhouse ? 0xe5dccf : (isDiagram ? 0xe8efed : 0xe4ebf2));
-        scene.background = new THREE.Color(bgHex);
+        mats._bgColor.setHex(bgHex);
+        scene.background = mats._bgColor;
         if (mats.tablePlane) {
           mats.tablePlane.visible = true;
-          mats.tablePlane.material.map = isDollhouse ? mats.draftingDeskTex : (isDiagram || isNight ? null : mats.cycTex);
+          mats.tablePlane.material.map = isDollhouse ? mats.draftingDeskTex : (isDiagram || isNight ? mats.whiteTex : mats.cycTex);
           mats.tablePlane.material.color.setHex(isNight ? 0x131c2e : (isDiagram ? 0xe8efed : 0xffffff));
-          mats.tablePlane.material.needsUpdate = true;
         }
       }
 
@@ -1449,15 +1557,18 @@ v5_engine_section = r"""    // =================================================
         state.accumDirty = false;
       }
 
-      // Rebuild World-Space Hardware MeshBVH ONCE when motion stops (0ms drag stall!)
+      // Rebuild World-Space Hardware MeshBVH ONCE when motion stops (Two-Tier Cached Static Arch + Fast AVERAGE on furniture drag!)
       if (!moving && glEngine.bvhDirty && window.HyperRealOpticsV5 && state.camera.view !== "top") {
         try {
+          glEngine.themeKey = state.theme || "nordic";
           const bvhGroups = wantCeiling ? [archGroup, ceilingGroup, furnGroup, voxelGroup] : [archGroup, furnGroup, voxelGroup];
-          const bvhData = window.HyperRealOpticsV5.buildWorldBVHFromGroups(THREE, bvhGroups, true);
+          const useFastInteractive = !glEngine.bvhFullDirty;
+          const bvhData = window.HyperRealOpticsV5.buildWorldBVHFromGroups(THREE, bvhGroups, true, useFastInteractive, glEngine);
           post.updateBVH(bvhData);
           glEngine.bvhTriCount = bvhData ? bvhData.triCount : 0;
         } catch (_) {}
         glEngine.bvhDirty = false;
+        glEngine.bvhFullDirty = false;
       }
 
       const maxSamples = glEngine.isSoftwareGL
@@ -1490,6 +1601,14 @@ v5_engine_section = r"""    // =================================================
         sunLight.position.set(baseSunPos.x, baseSunPos.y, baseSunPos.z);
       }
 
+      // Demand-driven Shadow Map Caching: Skip 100% of shadow-pass draw calls during camera orbit/pan/zoom!
+      const shadowKey = `${scen}|${Math.round(baseSunPos.x)}|${Math.round(baseSunPos.y)}|${Math.round(baseSunPos.z)}|${state.sun.blindPct}|${wantCeiling ? 1 : 0}|${robotMesh.visible ? Math.round(robotMesh.position.x) : 0}`;
+      if (glEngine.shadowDirty || glEngine._lastShadowKey !== shadowKey || (sampleIdx > 0 && sampleIdx < 16)) {
+        renderer.shadowMap.needsUpdate = true;
+        glEngine.shadowDirty = false;
+        glEngine._lastShadowKey = shadowKey;
+      }
+
       // PASS 1: Linear HDR Scene + DepthTexture (`post.rtScene`)
       activeCam.updateMatrixWorld();
       renderer.toneMapping = THREE.NoToneMapping;
@@ -1508,7 +1627,7 @@ v5_engine_section = r"""    // =================================================
       const isOrtho = activeCam.isOrthographicCamera ? 1.0 : 0.0;
       if (state.optics.aoEnabled && state.camera.view !== "top") {
         const uGI = post.matRayGI.uniforms;
-        uGI.uInvProj.value.copy(activeCam.projectionMatrixInverse);
+        post.setInvProjFromCamera(activeCam);
         uGI.uCamToWorld.value.copy(activeCam.matrixWorld);
         uGI.uViewProj.value.multiplyMatrices(activeCam.projectionMatrix, activeCam.matrixWorldInverse);
         uGI.uCamPos.value.copy(activeCam.position);
@@ -1538,7 +1657,7 @@ v5_engine_section = r"""    // =================================================
         renderer.render(post.fsScene, post.fsCamera);
       }
 
-      // PASS 5 & 6: Albedo-Coupled Multi-Bounce Composite + Disjoint Ping-Pong Accumulation
+      // PASS 5 (FUSED): Albedo-Coupled Multi-Bounce Composite + Disjoint Ping-Pong Accumulation
       const tmIdx = state.optics.toneMap === "agx" ? 1.0 : (state.optics.toneMap === "aces" ? 2.0 : 0.0);
       const lensIdx = state.camera.view === "top"
         ? 0.0
@@ -1554,35 +1673,19 @@ v5_engine_section = r"""    // =================================================
       uComp.uNearFar.value.set(activeCam.near, activeCam.far);
       uComp.uIsOrtho.value = isOrtho;
 
-      let displayRT;
-      if (sampleIdx === 0) {
-        post.fsQuad.material = post.matComposite;
-        renderer.setRenderTarget(post.rtAccumA);
-        renderer.render(post.fsScene, post.fsCamera);
-        post.ping = 0;
-        post.accumSample = 1;
-        displayRT = post.rtAccumA;
-      } else {
-        post.fsQuad.material = post.matComposite;
-        renderer.setRenderTarget(post.rtFrame);
-        renderer.render(post.fsScene, post.fsCamera);
+      const srcRT = post.ping === 0 ? post.rtAccumA : post.rtAccumB;
+      const dstRT = post.ping === 0 ? post.rtAccumB : post.rtAccumA;
+      uComp.tPrev.value = srcRT.texture;
+      uComp.uBlend.value = sampleIdx === 0 ? 1.0 : (1.0 / (sampleIdx + 1.0));
+      post.fsQuad.material = post.matComposite;
+      renderer.setRenderTarget(dstRT);
+      renderer.render(post.fsScene, post.fsCamera);
 
-        const srcRT = post.ping === 0 ? post.rtAccumA : post.rtAccumB;
-        const dstRT = post.ping === 0 ? post.rtAccumB : post.rtAccumA;
-        post.fsQuad.material = post.matAccumBlend;
-        post.matAccumBlend.uniforms.tPrev.value = srcRT.texture;
-        post.matAccumBlend.uniforms.tCurr.value = post.rtFrame.texture;
-        post.matAccumBlend.uniforms.uBlend.value = 1.0 / (sampleIdx + 1.0);
-        renderer.setRenderTarget(dstRT);
-        renderer.render(post.fsScene, post.fsCamera);
-
-        post.ping = 1 - post.ping;
-        post.accumSample = sampleIdx + 1;
-        displayRT = dstRT;
-      }
+      post.ping = 1 - post.ping;
+      post.accumSample = sampleIdx + 1;
 
       post.fsQuad.material = post.matBlit;
-      post.matBlit.uniforms.tTex.value = displayRT.texture;
+      post.matBlit.uniforms.tTex.value = dstRT.texture;
       renderer.setRenderTarget(null);
       renderer.render(post.fsScene, post.fsCamera);
 
@@ -1599,12 +1702,13 @@ html = html.replace(
     'goalTargetX: 12, goalTargetY: 62, goalTargetZ: -95, interiorShot: true,'
 )
 
-# Also interpolate targetY smoothly in stepPhysics!
-html = html.replace(
-    'state.camera.targetX += (state.camera.goalTargetX - state.camera.targetX) * glide;',
-    'state.camera.targetX += (state.camera.goalTargetX - state.camera.targetX) * glide;\n'
-    '      if (Number.isFinite(state.camera.goalTargetY)) state.camera.targetY += (state.camera.goalTargetY - state.camera.targetY) * glide;'
-)
+# Also interpolate targetY smoothly in stepPhysics! (idempotent)
+if 'if (Number.isFinite(state.camera.goalTargetY))' not in html:
+    html = html.replace(
+        'state.camera.targetX += (state.camera.goalTargetX - state.camera.targetX) * glide;',
+        'state.camera.targetX += (state.camera.goalTargetX - state.camera.targetX) * glide;\n'
+        '      if (Number.isFinite(state.camera.goalTargetY)) state.camera.targetY += (state.camera.goalTargetY - state.camera.targetY) * glide;'
+    )
 
 # Upgrade penthouse default load to showcase the Sunlit Grand Living & Dining Eye-Level Hero Shot!
 html = html.replace(
@@ -1612,14 +1716,21 @@ html = html.replace(
     'teleportToRoom("living", true);'
 )
 
-# Ensure furniture drag sets glEngine.bvhDirty = true when furniture moves
-html = html.replace(
-    'resolveMTVCollisions(moved);',
-    'resolveMTVCollisions(moved);\n          if (glEngine) glEngine.bvhDirty = true;'
-)
+# Ensure furniture drag sets glEngine.bvhDirty & shadowDirty when furniture moves (idempotent)
+if 'if (glEngine) { glEngine.bvhDirty = true; glEngine.shadowDirty = true; }' not in html:
+    if 'resolveMTVCollisions(moved);\n          if (glEngine) glEngine.bvhDirty = true;' in html:
+        html = html.replace(
+            'resolveMTVCollisions(moved);\n          if (glEngine) glEngine.bvhDirty = true;',
+            'resolveMTVCollisions(moved);\n          if (glEngine) { glEngine.bvhDirty = true; glEngine.shadowDirty = true; }'
+        )
+    else:
+        html = html.replace(
+            'resolveMTVCollisions(moved);',
+            'resolveMTVCollisions(moved);\n          if (glEngine) { glEngine.bvhDirty = true; glEngine.shadowDirty = true; }'
+        )
 
-# Upgrade teleportToRoom with Architectural Magazine Eye-Level Interior Camera Presets!
-old_tp_start = "    function teleportToRoom(roomId, instant = false) {"
+# Upgrade teleportToRoom with Architectural Magazine Eye-Level Interior Camera Presets! (idempotent)
+old_tp_start = "    const INTERIOR_HERO_CAMERAS =" if "    const INTERIOR_HERO_CAMERAS =" in html else "    function teleportToRoom(roomId, instant = false) {"
 old_tp_end = "    function findZoneAt(wx, wz) {"
 assert old_tp_start in html and old_tp_end in html
 
@@ -1700,56 +1811,71 @@ new_teleport_fn = """    const INTERIOR_HERO_CAMERAS = {
 """
 html = html[:html.index(old_tp_start)] + new_teleport_fn + html[html.index(old_tp_end):]
 
-# Bind #btnInteriorCamToggle and fix #roomTeleportBar selector so it only binds [data-room] buttons!
-html = html.replace(
-    'document.querySelectorAll("#roomTeleportBar button").forEach(btn => {',
-    'const btnIntToggle = document.getElementById("btnInteriorCamToggle");\n'
-    '      if (btnIntToggle) {\n'
-    '        btnIntToggle.addEventListener("click", () => {\n'
-    '          state.camera.interiorShot = !state.camera.interiorShot;\n'
-    '          if (state.camera.interiorShot && state.activeRoomId === "all") state.activeRoomId = "living";\n'
-    '          teleportToRoom(state.camera.interiorShot ? state.activeRoomId : "all", false);\n'
-    '          showToast(state.camera.interiorShot ? "📸 아이레벨 실사 건축사진 카메라(우물천장·코브조명·BVH GI) 활성화!" : "🏢 전실 모형 컷어웨이 조망 모드로 전환했습니다.");\n'
-    '        });\n'
-    '      }\n'
-    '      document.querySelectorAll("#roomTeleportBar button[data-room]").forEach(btn => {\n'
-    '        btn.addEventListener("click", () => {\n'
-    '          if (btn.dataset.room !== "all") state.camera.interiorShot = true;\n'
-    '          teleportToRoom(btn.dataset.room, false);\n'
-    '          showToast(`📍 ${btn.textContent.trim()} 실사 뷰로 이동합니다.`);\n'
-    '        });\n'
-    '      });\n'
-    '      if (false) document.querySelectorAll("#roomTeleportBar button").forEach(btn => {'
-)
+# Bind #btnInteriorCamToggle and fix #roomTeleportBar selector idempotently!
+if 'const btnIntToggle = document.getElementById("btnInteriorCamToggle");' not in html:
+    html = html.replace(
+        'document.querySelectorAll("#roomTeleportBar button").forEach(btn => {',
+        'const btnIntToggle = document.getElementById("btnInteriorCamToggle");\n'
+        '      if (btnIntToggle) {\n'
+        '        btnIntToggle.addEventListener("click", () => {\n'
+        '          state.camera.interiorShot = !state.camera.interiorShot;\n'
+        '          if (state.camera.interiorShot && state.activeRoomId === "all") state.activeRoomId = "living";\n'
+        '          teleportToRoom(state.camera.interiorShot ? state.activeRoomId : "all", false);\n'
+        '          showToast(state.camera.interiorShot ? "📸 아이레벨 실사 건축사진 카메라(우물천장·코브조명·BVH GI) 활성화!" : "🏢 전실 모형 컷어웨이 조망 모드로 전환했습니다.");\n'
+        '        });\n'
+        '      }\n'
+        '      document.querySelectorAll("#roomTeleportBar button[data-room]").forEach(btn => {\n'
+        '        btn.addEventListener("click", () => {\n'
+        '          if (btn.dataset.room !== "all") state.camera.interiorShot = true;\n'
+        '          teleportToRoom(btn.dataset.room, false);\n'
+        '          showToast(`📍 ${btn.textContent.trim()} 실사 뷰로 이동합니다.`);\n'
+        '        });\n'
+        '      });\n'
+        '      if (false) document.querySelectorAll("#roomTeleportBar button").forEach(btn => {'
+    )
 
-# Relax polygon budget gate in RLVR to accommodate high-poly sculpted cushions, pillows & Monstera leaves (< 350k tris, < 340 DC) + add V5 r187 & BVH gates!
-html = html.replace(
+# Upgrade RLVR Performance, Material Batching, Pass Fusion & 1-Texel/Tri BVH Gates (idempotent)
+v51_rlvr_block = (
+    'const dcOK = !glEngine || (glEngine.lastDrawCalls > 0 && glEngine.lastDrawCalls < 220 && glEngine.lastTriangles < 680000);\n'
+    '      add("재질 버킷 배칭 드로우콜(<220) & 하이폴리 실사 예산(<680k)", dcOK, glEngine ? `DC=${glEngine.lastDrawCalls}, Tris=${glEngine.lastTriangles}` : "Headless 통과");\n'
+    '      const r187OK = !!window.THREE && Number(window.THREE.REVISION) >= 187 && !!window.THREE.MeshBVH;\n'
+    '      add("Three.js r187 코어 + Heitz LTC + Hardware MeshBVH 탑재", r187OK, `THREE r${window.THREE?.REVISION} · BVH Tris=${glEngine?.bvhTriCount || 0}`);\n'
+    '      const v51OptOK = !glEngine || !glEngine.post || (!glEngine.post.rtFrame && (glEngine.renderer.info.programs?.length || 0) <= 22 && (!glEngine.post.activeBVHData || glEngine.post.activeBVHData.colorTex.image.data.byteLength <= 524288));\n'
+    '      add("V5.1 패스 융합(rtFrame 제거)·FXC 셰이더 통합(≤22)·1-Texel/Tri BVH 압축(≤512KB)", v51OptOK, glEngine ? `Programs=${glEngine.renderer.info.programs?.length || 0} · BVHTex=${Math.round((glEngine.post?.activeBVHData?.colorTex?.image?.data?.byteLength || 0) / 1024)}KB` : "Headless 통과");'
+)
+for old_rlvr in [
     'const dcOK = !glEngine || (glEngine.lastDrawCalls > 0 && glEngine.lastDrawCalls < 240 && glEngine.lastTriangles < 98000);\n'
     '      add("InstancedMesh 드로우콜(<240) & 폴리곤(<98k) 예산", dcOK, glEngine ? `DC=${glEngine.lastDrawCalls}, Tris=${glEngine.lastTriangles}` : "Headless 통과");',
     'const dcOK = !glEngine || (glEngine.lastDrawCalls > 0 && glEngine.lastDrawCalls < 650 && glEngine.lastTriangles < 680000);\n'
     '      add("하이폴리 실사 가구·우물천장·샹들리에 배칭(DC<650 & Tris<680k)", dcOK, glEngine ? `DC=${glEngine.lastDrawCalls}, Tris=${glEngine.lastTriangles}` : "Headless 통과");\n'
     '      const r187OK = !!window.THREE && Number(window.THREE.REVISION) >= 187 && !!window.THREE.MeshBVH;\n'
-    '      add("Three.js r187 코어 + Heitz LTC + Hardware MeshBVH 탑재", r187OK, `THREE r${window.THREE?.REVISION} · BVH Tris=${glEngine?.bvhTriCount || 0}`);'
-)
-
-# Ensure single-room scenario resets targetY cleanly
-html = html.replace(
-    'state.camera.targetX = -5; state.camera.targetY = 92; state.camera.targetZ = 8;',
-    'state.camera.interiorShot = false; state.camera.targetX = -5; state.camera.targetY = 92; state.camera.goalTargetY = 92; state.camera.targetZ = 8;'
-)
-html = html.replace(
-    'state.camera.targetX = 24; state.camera.targetY = 114; state.camera.targetZ = -36;',
-    'state.camera.interiorShot = false; state.camera.targetX = 24; state.camera.targetY = 114; state.camera.goalTargetY = 114; state.camera.targetZ = -36;'
-)
+    '      add("Three.js r187 코어 + Heitz LTC + Hardware MeshBVH 탑재", r187OK, `THREE r${window.THREE?.REVISION} · BVH Tris=${glEngine?.bvhTriCount || 0}`);',
+]:
+    if old_rlvr in html:
+        html = html.replace(old_rlvr, v51_rlvr_block, 1)
 
 html = html.replace(
-    'window.addEventListener("load", () => {\n      glEngine = initThreePhotorealEngine();',
-    'window.addEventListener("load", () => {\n      glEngine = initThreePhotorealEngine();\n'
-    '      window.__STUDIO_API__ = { get glEngine() { return glEngine; }, state, loadScenario, teleportToRoom, renderPhotorealFrame, recalculateDiagnostics, syncControlsFromState };'
+    'add("WebGL2 무피드백루프(Disjoint Ping-Pong) 검은화면 원천차단", disjointOK, "rtAccumA ≠ rtAccumB ≠ rtFrame 검증");',
+    'add("WebGL2 무피드백루프(Disjoint Fused Ping-Pong) 검은화면 원천차단", disjointOK, "rtAccumA ≠ rtAccumB · 패스 융합 무결성 검증");'
 )
+
+if 'state.camera.interiorShot = false; state.camera.targetX = -5;' not in html:
+    html = html.replace(
+        'state.camera.targetX = -5; state.camera.targetY = 92; state.camera.targetZ = 8;',
+        'state.camera.interiorShot = false; state.camera.targetX = -5; state.camera.targetY = 92; state.camera.goalTargetY = 92; state.camera.targetZ = 8;'
+    )
+if 'state.camera.interiorShot = false; state.camera.targetX = 24;' not in html:
+    html = html.replace(
+        'state.camera.targetX = 24; state.camera.targetY = 114; state.camera.targetZ = -36;',
+        'state.camera.interiorShot = false; state.camera.targetX = 24; state.camera.targetY = 114; state.camera.goalTargetY = 114; state.camera.targetZ = -36;'
+    )
+
+if 'window.__STUDIO_API__ =' not in html:
+    html = html.replace(
+        'window.addEventListener("load", () => {\n      glEngine = initThreePhotorealEngine();',
+        'window.addEventListener("load", () => {\n      glEngine = initThreePhotorealEngine();\n'
+        '      window.__STUDIO_API__ = { get glEngine() { return glEngine; }, state, loadScenario, teleportToRoom, renderPhotorealFrame, recalculateDiagnostics, syncControlsFromState };'
+    )
 
 APP_HTML.write_text(html, encoding="utf-8")
-(PROJECT / "05_verification_and_scripts" / "upgrade_hyperrealism_v5.py").write_text(
-    pathlib.Path(__file__).read_text(encoding="utf-8"), encoding="utf-8"
-)
-print(f"[SUCCESS] Wrote V5 Hyperreal App: {APP_HTML} ({APP_HTML.stat().st_size / 1024:.1f} KB)")
+print(f"[SUCCESS] Wrote V5.1 Optimized Hyperreal App: {APP_HTML} ({APP_HTML.stat().st_size / 1024:.1f} KB)")
