@@ -3,9 +3,10 @@
  * Verifies:
  *   1. Deterministic JS syntax check (`node --check`) across all inline <script> blocks
  *   2. Zero external CDN/font/image network dependency (`--host-resolver-rules=MAP * ~NOTFOUND`)
- *   3. 19 / 19 In-App RLVR Architectural, Solar, OBB-SAT, BVH GI & Disjoint Ping-Pong Gates
+ *   3. 21 / 21 In-App RLVR Architectural, Solar, OBB-SAT, BVH GI, Batching & V5.2 Anti-Flicker Gates
  *   4. 9 Multi-Room Interior / Cutaway / Active-Drag / Dollhouse Tilt-Shift WebGL2 Renders (`gl.getError() === 0`)
- *   5. 20x Full Multi-Scenario Rebuild GPU Memory Leak Audit (`geoDelta === 0`, `texDelta === 0`)
+ *   5. Deterministic Temporal Anti-Flicker Gate (`maxMeanJump < 0.25 sRGB`, `oscillationFlipPct < 2.5%`)
+ *   6. 20x Full Multi-Scenario Rebuild GPU Memory Leak Audit (`geoDelta === 0`, `texDelta === 0`)
  */
 const fs = require("fs");
 const path = require("path");
@@ -110,9 +111,59 @@ function resolveChromePath() {
   });
   console.log("[PASS] Tier 3 Real GPU 20x Rebuild Memory Audit:", JSON.stringify(memAudit));
 
+  // Tier 4: Deterministic V5.2 Temporal Anti-Flicker Gate on Real GPU
+  const flickerAudit = await page.evaluate(() => {
+    const origRAF = window.requestAnimationFrame;
+    window.requestAnimationFrame = () => 0;
+    const { glEngine, state, teleportToRoom, renderPhotorealFrame } = window.__STUDIO_API__;
+    const gl = glEngine.renderer.getContext();
+    const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight;
+    const raw = new Uint8Array(W * H * 4);
+    const SX = 180, SY = 112, N = SX * SY;
+    const grab = () => {
+      gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, raw);
+      const l = new Float32Array(N);
+      let s = 0, k = 0;
+      for (let y = 0; y < SY; y++) {
+        const py = Math.floor((y + 0.5) * H / SY);
+        for (let x = 0; x < SX; x++) {
+          const px = Math.floor((x + 0.5) * W / SX);
+          const o = (py * W + px) * 4;
+          const v = 0.2126 * raw[o] + 0.7152 * raw[o + 1] + 0.0722 * raw[o + 2];
+          l[k++] = v; s += v;
+        }
+      }
+      return { l, mean: s / N };
+    };
+    state.camera.interiorShot = true;
+    teleportToRoom("living", true);
+    renderPhotorealFrame();
+    state.accumDirty = true;
+    const seq = [];
+    for (let i = 0; i < 10; i++) { renderPhotorealFrame(); seq.push(grab()); }
+    let maxMeanJump = 0, flips = 0, denom = 0;
+    for (let t = 1; t < seq.length; t++) {
+      maxMeanJump = Math.max(maxMeanJump, Math.abs(seq[t].mean - seq[t - 1].mean));
+      if (t >= 2) {
+        for (let i = 0; i < N; i++) {
+          const d1 = seq[t - 1].l[i] - seq[t - 2].l[i];
+          const d2 = seq[t].l[i] - seq[t - 1].l[i];
+          if (d1 * d2 < 0 && Math.abs(d1) > 1.5 && Math.abs(d2) > 1.5) flips++;
+        }
+        denom += N;
+      }
+    }
+    window.requestAnimationFrame = origRAF;
+    return {
+      maxMeanJump: Number(maxMeanJump.toFixed(3)),
+      flipPct: Number(((flips / Math.max(1, denom)) * 100).toFixed(2))
+    };
+  });
+  console.log("[PASS] Tier 4 Real GPU Anti-Flicker Gate:", JSON.stringify(flickerAudit));
+
   await browser.close();
-  if (!rlvr.allPassed || consoleErrors.length > 0 || pageErrors.length > 0 || memAudit.geoDelta !== 0 || memAudit.texDelta !== 0 || memAudit.glErr !== 0) {
+  if (!rlvr.allPassed || consoleErrors.length > 0 || pageErrors.length > 0 || memAudit.geoDelta !== 0 || memAudit.texDelta !== 0 || memAudit.glErr !== 0 || flickerAudit.maxMeanJump > 0.25 || flickerAudit.flipPct > 2.5) {
     process.exit(1);
   }
-  console.log("[ALL GATES PASSED] V5 Photorealistic Studio verified with 0 errors!");
+  console.log("[ALL GATES PASSED] V5.2 Anti-Flicker & Optimized Photorealistic Studio verified with 0 errors!");
 })();

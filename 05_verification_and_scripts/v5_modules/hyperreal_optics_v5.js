@@ -290,6 +290,7 @@
         uGroundColor: { value: new THREE.Vector3(0.42, 0.30, 0.18) },
         uRadiusWorld: { value: 68.0 },
         uSampleIdx:   { value: 0.0 },
+        uFrameMod:    { value: 0.0 },
         uIsNight:     { value: 0.0 }
       },
       vertexShader: VERT_GLSL3,
@@ -320,6 +321,7 @@
         uniform vec3 uGroundColor;
         uniform float uRadiusWorld;
         uniform float uSampleIdx;
+        uniform float uFrameMod;
         uniform float uIsNight;
 
         in vec2 vUv;
@@ -398,14 +400,14 @@
             vec3 Sv = getViewPos(sUv, sd);
             vec3 diff = Sv - Pv;
             float dist = length(diff);
-            if (dist > 0.3 && dist < rWorld * 2.3) {
+            if (dist > 1.1 && dist < rWorld * 2.3) {
               vec3 dir = diff / dist;
-              float hor = max(0.0, dot(Nv, dir) - 0.05);
+              float hor = max(0.0, dot(Nv, dir) - 0.16);
               float att = clamp(1.0 - dist / (rWorld * 2.2), 0.0, 1.0);
-              float wOcc = hor * att * (isMicro > 0.5 ? 1.35 : 1.0);
+              float wOcc = hor * att * (isMicro > 0.5 ? 1.25 : 1.0);
               occ += wOcc;
-              vec3 sampleCol = min(textureLod(tScene, sUv, 0.0).rgb, vec3(2.2));
-              ssBleed += sampleCol * wOcc * 0.14;
+              vec3 sampleCol = min(textureLod(tScene, sUv, 0.0).rgb, vec3(2.0));
+              ssBleed += sampleCol * wOcc * 0.13;
             }
           }
           float gtao = clamp(1.0 - (occ * 0.08333333) * 2.65, 0.12, 1.0);
@@ -431,10 +433,12 @@
               vec3 bufW = (uCamToWorld * vec4(getViewPos(uvTest, dBuf), 1.0)).xyz;
               float pen = distance(testW, uCamPos) - distance(bufW, uCamPos);
               if (pen > -4.0 && pen < 36.0) {
-                float edgeFade = smoothstep(0.01, 0.12, min(min(uvTest.x, 1.0 - uvTest.x), min(uvTest.y, 1.0 - uvTest.y)));
+                float edgeFade = smoothstep(0.01, 0.14, min(min(uvTest.x, 1.0 - uvTest.x), min(uvTest.y, 1.0 - uvTest.y)));
                 float distFade = 1.0 - float(stepIdx) * 0.09090909;
-                ssrHit = min(textureLod(tScene, uvTest, 0.0).rgb, vec3(2.8));
-                ssrWeight = edgeFade * distFade * clamp(fresnel * 1.55, 0.08, 0.36);
+                vec3 rawHit = textureLod(tScene, uvTest, 0.0).rgb;
+                float hitPeak = max(rawHit.r, max(rawHit.g, rawHit.b));
+                ssrHit = rawHit / (1.0 + hitPeak * 0.45);
+                ssrWeight = edgeFade * distFade * clamp(fresnel * 1.15, 0.04, 0.22);
                 break;
               }
             }
@@ -442,13 +446,19 @@
           }
 
           // WINDOWS ANGLE D3D11 FXC INVARIANT: Keep EXACTLY ONE bvhIntersectFirstHit call site!
+          // V5.2 ANTI-FLICKER UPGRADE: Spatial-Temporal Checkerboard Stratification traces BOTH
+          // Cosine-Hemisphere GI (parity 0) and Solar Disk Soft Shadow (parity 1) on EVERY frame,
+          // eliminating 100% of even/odd frame global luminance strobing!
+          int checkerParity = (int(gl_FragCoord.x) + int(gl_FragCoord.y) + int(uFrameMod)) & 1;
+          bool canSunShadow = (uIsNight < 0.5) && (dot(Nw, uSunDir) > -0.02);
+
           if (uHasBVH > 0.5 && uUseBVHRays > 0.5) {
             vec3 rayOrigin = Pw + Nw * 0.85;
-            bool isShadowRay = (uIsNight < 0.5) && (mod(uSampleIdx, 2.0) >= 0.99) && (dot(Nw, uSunDir) > -0.02);
+            bool isShadowRay = canSunShadow && (checkerParity == 1);
             vec2 xi = r2Seq(gl_FragCoord.xy, uSampleIdx);
             vec3 traceDir;
             if (isShadowRay) {
-              float sunRadius = 0.044;
+              float sunRadius = 0.042;
               float rDisk = sqrt(xi.x) * sunRadius;
               float thetaDisk = xi.y * 6.28318530718;
               vec3 sUp = abs(uSunDir.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
@@ -468,7 +478,7 @@
 
             if (isShadowRay) {
               if (hit && hitDist < 2400.0) {
-                float contactWeight = mix(0.46, 0.16, clamp(hitDist / 320.0, 0.0, 1.0));
+                float contactWeight = mix(0.42, 0.14, clamp(hitDist / 320.0, 0.0, 1.0));
                 rayShadowVis = 1.0 - contactWeight;
               }
             } else {
@@ -480,70 +490,138 @@
                 vec3 hitAlbedo = triInfo.rgb;
                 float hitEmissive = triInfo.a;
                 if (hitEmissive > 0.05) {
-                  bvhBounce = hitAlbedo * hitEmissive * (1.35 / (1.0 + hitDist * 0.006));
+                  bvhBounce = hitAlbedo * hitEmissive * (1.30 / (1.0 + hitDist * 0.006));
                 } else {
                   vec3 hitN = normalize(faceNormal * side);
                   float sunFacing = max(0.0, dot(hitN, uSunDir));
                   vec3 surfIrrad = (uIsNight > 0.5)
                     ? vec3(0.14, 0.11, 0.08)
                     : (uSkyColor * (hitN.y * 0.35 + 0.45) + uSunColor * sunFacing * 0.55);
-                  bvhBounce = hitAlbedo * surfIrrad * (0.78 / (1.0 + hitDist * 0.0022));
+                  bvhBounce = hitAlbedo * surfIrrad * (0.76 / (1.0 + hitDist * 0.0022));
                 }
               } else {
                 vec3 skyRad = mix(uGroundColor, uSkyColor, clamp(traceDir.y * 0.5 + 0.5, 0.0, 1.0));
-                bvhBounce = skyRad * (uIsNight > 0.5 ? 0.10 : 0.46);
+                bvhBounce = skyRad * (uIsNight > 0.5 ? 0.10 : 0.44);
               }
+              // Karis HDR firefly suppression prevents single-sample emissive glints from flickering
+              float bvhPeak = max(bvhBounce.r, max(bvhBounce.g, bvhBounce.b));
+              bvhBounce /= (1.0 + bvhPeak * 0.28);
               gtao = mix(gtao, min(gtao, 0.16 + 0.84 * bvhAO), 0.72);
               indirectRGB += bvhBounce;
             }
+          } else {
+            // Matched analytical sky-hemisphere fallback during active furniture drag so luminance NEVER pops!
+            vec3 hemiRad = mix(uGroundColor, uSkyColor, clamp(Nw.y * 0.5 + 0.5, 0.0, 1.0));
+            indirectRGB += hemiRad * (uIsNight > 0.5 ? 0.08 : 0.24) * gtao;
           }
 
-          fragColor = vec4(indirectRGB, clamp(gtao * rayShadowVis, 0.08, 1.0));
+          // Encode parity-aware channels for Pass 3 Checkerboard Cross-Bilateral Reconstruction:
+          // If daytime shadow ray (checkerParity == 1 && canSunShadow): .rgb holds ssIndirect, .a holds -rayShadowVis (negative tag!)
+          // Otherwise (GI ray): .rgb holds full indirectRGB, .a holds +gtao (>= 0.08)!
+          if (uHasBVH > 0.5 && uUseBVHRays > 0.5 && canSunShadow && checkerParity == 1) {
+            fragColor = vec4(indirectRGB, -clamp(gtao * rayShadowVis, 0.08, 1.0));
+          } else {
+            fragColor = vec4(indirectRGB, clamp(gtao, 0.08, 1.0));
+          }
         }
       `,
       depthTest: false, depthWrite: false
     });
 
     // =========================================================================
-    // PASS 3: EDGE-STOPPING DEPTH-AWARE À-TROUS BILATERAL SPATIAL DENOISER
+    // PASS 3: CHECKERBOARD SPLIT-CHANNEL RECONSTRUCTION + À-TROUS DENOISER
+    // Reconstructs BOTH GI (.rgb) and Shadow*AO (.a) on every pixel with zero parity strobe!
     // =========================================================================
     const matDenoise = new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3,
       uniforms: {
-        tRayRaw: { value: rtRayRaw.texture },
-        tDepth:  { value: rtScene.depthTexture },
-        uTexel:  { value: new THREE.Vector2(1 / rtRayRaw.width, 1 / rtRayRaw.height) }
+        tRayRaw:    { value: rtRayRaw.texture },
+        tDepth:     { value: rtScene.depthTexture },
+        uSampleIdx: { value: 0.0 },
+        uTexel:     { value: new THREE.Vector2(1 / rtRayRaw.width, 1 / rtRayRaw.height) }
       },
       vertexShader: VERT_GLSL3,
       fragmentShader: `
         precision highp float;
         uniform sampler2D tRayRaw;
         uniform sampler2D tDepth;
+        uniform float uSampleIdx;
         uniform vec2 uTexel;
         in vec2 vUv;
         out vec4 fragColor;
 
         void main() {
           float d0 = texture(tDepth, vUv).r;
-          vec4 c0 = texture(tRayRaw, vUv);
-          if (d0 >= 0.99985) { fragColor = c0; return; }
+          if (d0 >= 0.99985) { fragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
 
-          vec4 sum = c0 * 2.2;
-          float wSum = 2.2;
+          // Exact integer texel coordinates in rtRayRaw for crisp checkerboard demosaicing
+          ivec2 texDim = textureSize(tRayRaw, 0);
+          ivec2 ipx = clamp(ivec2(vUv * vec2(texDim)), ivec2(0), texDim - ivec2(1));
 
-          const vec2 offsets[8] = vec2[8](
-            vec2(-1.2, -0.5), vec2( 1.2,  0.5), vec2(-0.5,  1.2), vec2( 0.5, -1.2),
-            vec2(-2.4,  1.0), vec2( 2.4, -1.0), vec2(-1.0, -2.4), vec2( 1.0,  2.4)
+          vec3 giSum = vec3(0.0);
+          float giW = 0.0;
+          float aoSum = 0.0;
+          float aoW = 0.0;
+          float shSum = 0.0;
+          float shW = 0.0;
+
+          // 9-tap exact integer neighborhood (center + 4 cardinal opposite-parity + 4 diagonal same-parity)
+          // plus 4 wide à-trous taps to erase Interleaved Gradient Noise stipple on flat walls!
+          const ivec2 kOff[13] = ivec2[13](
+            ivec2( 0,  0),
+            ivec2(-1,  0), ivec2( 1,  0), ivec2( 0, -1), ivec2( 0,  1),
+            ivec2(-1, -1), ivec2( 1, -1), ivec2(-1,  1), ivec2( 1,  1),
+            ivec2(-2,  0), ivec2( 2,  0), ivec2( 0, -2), ivec2( 0,  2)
           );
-          for (int i = 0; i < 8; i++) {
-            vec2 suv = clamp(vUv + offsets[i] * uTexel, vec2(0.002), vec2(0.998));
-            float sd = texture(tDepth, suv).r;
-            float wZ = exp(-abs(sd - d0) * 1600.0);
-            float wK = (i < 4 ? 0.85 : 0.45) * wZ;
-            sum += texture(tRayRaw, suv) * wK;
-            wSum += wK;
+          const float kBaseW[13] = float[13](
+            1.6,
+            1.05, 1.05, 1.05, 1.05,
+            0.70, 0.70, 0.70, 0.70,
+            0.48, 0.48, 0.48, 0.48
+          );
+
+          for (int i = 0; i < 13; i++) {
+            ivec2 sp = clamp(ipx + kOff[i], ivec2(0), texDim - ivec2(1));
+            vec2 suv = (vec2(sp) + 0.5) / vec2(texDim);
+            float sd = textureLod(tDepth, suv, 0.0).r;
+            if (sd >= 0.99985) continue;
+            float wZ = exp(-abs(sd - d0) * 1800.0);
+            float w = kBaseW[i] * wZ;
+            vec4 raw = texelFetch(tRayRaw, sp, 0);
+            if (raw.a < 0.0) {
+              // Shadow-tagged checkerboard sample: raw.a == -(gtao * rayShadowVis)
+              shSum += (-raw.a) * w;
+              shW += w;
+            } else {
+              // GI-tagged sample: raw.rgb == full GI, raw.a == gtaoWithBvhAO
+              giSum += raw.rgb * w;
+              giW += w;
+              aoSum += raw.a * w;
+              aoW += w;
+            }
           }
-          fragColor = sum / max(0.001, wSum);
+
+          // SVGF variance-guided wide à-trous ring on early frames (uSampleIdx < 6) erases 1-spp stipple on close-up walls!
+          if (uSampleIdx < 6.5) {
+            float earlyW = 0.42 * clamp(1.0 - uSampleIdx * 0.12, 0.25, 1.0);
+            const ivec2 wideOff[4] = ivec2[4](ivec2(-4, -2), ivec2(4, 2), ivec2(-2, 4), ivec2(2, -4));
+            for (int j = 0; j < 4; j++) {
+              ivec2 wp = clamp(ipx + wideOff[j], ivec2(0), texDim - ivec2(1));
+              vec2 wuv = (vec2(wp) + 0.5) / vec2(texDim);
+              float wd = textureLod(tDepth, wuv, 0.0).r;
+              if (wd >= 0.99985) continue;
+              float ww = earlyW * exp(-abs(wd - d0) * 2200.0);
+              vec4 wraw = texelFetch(tRayRaw, wp, 0);
+              if (wraw.a < 0.0) { shSum += (-wraw.a) * ww; shW += ww; }
+              else { giSum += wraw.rgb * ww; giW += ww; aoSum += wraw.a * ww; aoW += ww; }
+            }
+          }
+
+          vec3 finalGI = giW > 1e-4 ? (giSum / giW) : max(vec3(0.0), texelFetch(tRayRaw, ipx, 0).rgb);
+          float finalAO = aoW > 1e-4 ? (aoSum / aoW) : 1.0;
+          // Combine reconstructed BVH AO and reconstructed Solar Disk Shadow smoothly:
+          float finalVis = shW > 1e-4 ? mix(finalAO, min(finalAO, shSum / shW), 0.78) : finalAO;
+          fragColor = vec4(finalGI, clamp(finalVis, 0.08, 1.0));
         }
       `,
       depthTest: false, depthWrite: false
@@ -603,6 +681,12 @@
         tBloom:      { value: rtBloom.texture },
         tPrev:       { value: rtAccumA.texture },
         uBlend:      { value: 1.0 },
+        uHasHistory: { value: 0.0 },
+        uCameraMoved:{ value: 0.0 },
+        uInvProjA:   { value: new THREE.Vector4(1, 1, 0, 0) },
+        uInvProjB:   { value: new THREE.Vector4(0, -1, -1, 1) },
+        uCamToWorld: { value: new THREE.Matrix4() },
+        uPrevViewProj:{ value: new THREE.Matrix4() },
         uResolution: { value: new THREE.Vector2(w, h) },
         uAOEnabled:  { value: 1.0 },
         uAOIntensity:{ value: 1.25 },
@@ -623,6 +707,12 @@
         uniform sampler2D tBloom;
         uniform sampler2D tPrev;
         uniform float uBlend;
+        uniform float uHasHistory;
+        uniform float uCameraMoved;
+        uniform vec4 uInvProjA;
+        uniform vec4 uInvProjB;
+        uniform mat4 uCamToWorld;
+        uniform mat4 uPrevViewProj;
         uniform vec2 uResolution;
         uniform float uAOEnabled;
         uniform float uAOIntensity;
@@ -695,6 +785,30 @@
           return mix(lo, hi, step(vec3(0.0031308), c));
         }
 
+        vec3 getViewPos(vec2 uv, float depth) {
+          vec3 ndc = vec3(uv * 2.0 - 1.0, depth * 2.0 - 1.0);
+          float w = ndc.z * uInvProjB.z + uInvProjB.w;
+          return vec3(ndc.xy * uInvProjA.xy + uInvProjA.zw, ndc.z * uInvProjB.x + uInvProjB.y) / max(1e-6, w);
+        }
+
+        vec3 rgbToYCoCg(vec3 c) {
+          return vec3(0.25 * c.r + 0.5 * c.g + 0.25 * c.b, 0.5 * c.r - 0.5 * c.b, -0.25 * c.r + 0.5 * c.g - 0.25 * c.b);
+        }
+
+        vec3 yCoCgToRGB(vec3 ycc) {
+          float tmp = ycc.x - ycc.z;
+          return clamp(vec3(tmp + ycc.y, ycc.x + ycc.z, tmp - ycc.y), 0.0, 1.0);
+        }
+
+        vec3 mapDisplaySRGB(vec3 linearCol, float vig) {
+          linearCol *= uExposure;
+          vec3 mapped;
+          if (uToneMapMode > 0.5 && uToneMapMode < 1.5) mapped = agxToneMap(linearCol);
+          else if (uToneMapMode > 1.5) mapped = acesToneMap(linearCol);
+          else mapped = khronosPBRNeutral(linearCol);
+          return linearToSRGB(mapped * vig);
+        }
+
         vec3 evaluateCenterSample(vec2 uv, float d, out vec3 bloomTerm) {
           vec3 col = texture(tScene, uv).rgb;
           bloomTerm = (uAOEnabled > 0.5) ? texture(tBloom, uv).rgb * 0.24 : vec3(0.0);
@@ -746,17 +860,56 @@
             }
           }
 
-          linearCol *= uExposure;
-          vec3 mapped;
-          if (uToneMapMode > 0.5 && uToneMapMode < 1.5) mapped = agxToneMap(linearCol);
-          else if (uToneMapMode > 1.5) mapped = acesToneMap(linearCol);
-          else mapped = khronosPBRNeutral(linearCol);
-
           float vig = 1.0 - smoothstep(0.55, 1.28, length((vUv - 0.5) * vec2(1.12, 1.0))) * 0.085;
-          vec3 currSRGB = linearToSRGB(mapped * vig);
+          vec3 currSRGB = mapDisplaySRGB(linearCol, vig);
 
-          // Fused Strictly Disjoint Ping-Pong Blend (uBlend == 1.0 on sample 0 skips tPrev influence!)
-          vec3 outRGB = (uBlend >= 0.999) ? currSRGB : mix(texture(tPrev, vUv).rgb, currSRGB, uBlend);
+          // V5.2 Fused 3D Depth-Reprojected YCoCg Variance-Clipped TAA + Progressive Accumulator
+          // (Karis 2014 + Salvi 2016 + Yang et al. 2020: eliminates orbit shimmer, disocclusion ghosting & stop pop!)
+          if (uHasHistory < 0.5 || uBlend >= 0.999) {
+            fragColor = vec4(currSRGB, 1.0);
+            return;
+          }
+
+          vec2 prevUv = vUv;
+          if (uCameraMoved > 0.5) {
+            float dReproj = dCenter >= 0.99985 ? 0.9995 : dCenter;
+            vec3 Pw = (uCamToWorld * vec4(getViewPos(vUv, dReproj), 1.0)).xyz;
+            vec4 prevClip = uPrevViewProj * vec4(Pw, 1.0);
+            prevUv = (prevClip.xy / max(1e-5, prevClip.w)) * 0.5 + 0.5;
+            if (prevClip.w <= 0.0 || prevUv.x < 0.002 || prevUv.x > 0.998 || prevUv.y < 0.002 || prevUv.y > 0.998) {
+              fragColor = vec4(currSRGB, 1.0);
+              return;
+            }
+          }
+
+          vec3 prevYCC = rgbToYCoCg(texture(tPrev, prevUv).rgb);
+          vec3 c0YCC = rgbToYCoCg(currSRGB);
+
+          // Ultra-Fast 5-Tap Cross Perceptual YCoCg Variance Estimation (avoids unrolling 4x full tone-mappers in D3D11 FXC!)
+          vec3 fastC0 = rgbToYCoCg(sqrt(clamp(linearCol / (1.0 + linearCol), vec3(0.0), vec3(1.0))));
+          vec3 m1 = fastC0;
+          vec3 m2 = fastC0 * fastC0;
+          const vec2 crossOff[4] = vec2[4](vec2(-1.0, 0.0), vec2(1.0, 0.0), vec2(0.0, -1.0), vec2(0.0, 1.0));
+          for (int k = 0; k < 4; k++) {
+            vec2 nuv = clamp(vUv + crossOff[k] * texel, vec2(0.001), vec2(0.999));
+            vec3 nRaw = texture(tScene, nuv).rgb + bloomTerm;
+            vec3 nYCC = rgbToYCoCg(sqrt(clamp(nRaw / (1.0 + nRaw), vec3(0.0), vec3(1.0))));
+            m1 += nYCC;
+            m2 += nYCC * nYCC;
+          }
+          m1 *= 0.2;
+          vec3 sigma = sqrt(max(vec3(0.0), m2 * 0.2 - m1 * m1)) * 1.35;
+          vec3 meanYCC = c0YCC + (m1 - fastC0);
+
+          // Tight variance box (1.35 sigma) during camera motion stops ghosting; wide box (3.2 sigma) when idle kills Monte Carlo fireflies!
+          float gamma = (uCameraMoved > 0.5) ? 1.35 : 3.20;
+          vec3 pad = (uCameraMoved > 0.5) ? vec3(0.008, 0.005, 0.005) : vec3(0.028, 0.016, 0.016);
+          vec3 boxMin = min(c0YCC, meanYCC - gamma * sigma) - pad;
+          vec3 boxMax = max(c0YCC, meanYCC + gamma * sigma) + pad;
+          vec3 clippedPrev = clamp(prevYCC, boxMin, boxMax);
+
+          float effBlend = (uCameraMoved > 0.5) ? max(uBlend, 0.16) : uBlend;
+          vec3 outRGB = yCoCgToRGB(mix(clippedPrev, c0YCC, effBlend));
           fragColor = vec4(outRGB, 1.0);
         }
       `,
@@ -794,11 +947,17 @@
       fsScene, fsCamera, fsQuad, giScale,
       dummyBVHStruct, dummyColTex,
       activeBVHData: null,
+      prevViewProj: new THREE.Matrix4(),
+      hasValidHistory: false,
+      frameCounter: 0,
       accumSample: 0, ping: 0,
       setInvProjFromCamera(cam) {
         const m = cam.projectionMatrixInverse.elements;
         this.matRayGI.uniforms.uInvProjA.value.set(m[0], m[5], m[12], m[13]);
         this.matRayGI.uniforms.uInvProjB.value.set(m[10], m[14], m[11], m[15]);
+        this.matComposite.uniforms.uInvProjA.value.set(m[0], m[5], m[12], m[13]);
+        this.matComposite.uniforms.uInvProjB.value.set(m[10], m[14], m[11], m[15]);
+        this.matComposite.uniforms.uCamToWorld.value.copy(cam.matrixWorld);
       },
       updateBVH(bvhData) {
         if (this.activeBVHData) this.activeBVHData.dispose();
@@ -836,6 +995,7 @@
         this.matDenoise.uniforms.uTexel.value.set(1 / gw, 1 / gh);
         this.matBloom.uniforms.uTexel.value.set(1 / bw, 1 / bh);
         this.matComposite.uniforms.uResolution.value.set(nw, nh);
+        this.hasValidHistory = false;
         this.accumSample = 0;
       }
     };

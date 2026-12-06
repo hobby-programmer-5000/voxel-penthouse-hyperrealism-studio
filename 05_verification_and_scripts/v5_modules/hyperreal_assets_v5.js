@@ -72,14 +72,22 @@
     return t;
   }
 
-  // Direct Uint8Array Scharr Tangent-Space NormalMap + Packed ORM DataTexture (Zero DOM Canvas Allocation!)
+  // Direct Uint8Array Scharr Tangent-Space NormalMap + Toksvig (2005) Energy-Preserving
+  // Normal-Variance Roughness Mipmap Pyramid (Zero DOM Canvas, Zero Specular Shimmering!)
   function buildPBRMapsFromFields(THREE, size, heightField, roughField, aoField, normalStrength, repX, repY, metalVal = 0.0) {
-    const nd = new Uint8Array(size * size * 4);
-    const od = new Uint8Array(size * size * 4);
+    const nd0 = new Uint8Array(size * size * 4);
+    const od0 = new Uint8Array(size * size * 4);
     const mask = size - 1;
     const isPow2 = (size & mask) === 0;
     const nScale = normalStrength * 0.25;
     const metalByte = Math.max(0, Math.min(255, (metalVal * 255 + 0.5) | 0));
+
+    // Keep float 3D normals + AO + roughness for exact multi-level Toksvig variance mipchain
+    let curNx = new Float32Array(size * size);
+    let curNy = new Float32Array(size * size);
+    let curNz = new Float32Array(size * size);
+    let curAO = new Float32Array(size * size);
+    let curRg = new Float32Array(size * size);
 
     for (let y = 0; y < size; y++) {
       const ym1 = isPow2 ? ((y - 1) & mask) * size : ((y - 1 + size) % size) * size;
@@ -93,29 +101,100 @@
         const bl = heightField[yp1 + xm1], b = heightField[yp1 + x], br = heightField[yp1 + xp1];
         const dx = (3 * tr + 10 * r + 3 * br) - (3 * tl + 10 * l + 3 * bl);
         const dy = (3 * bl + 10 * b + 3 * br) - (3 * tl + 10 * t + 3 * tr);
-        const nx = -dx * nScale;
-        const ny = dy * nScale;
-        const inv = 1.0 / Math.sqrt(nx * nx + ny * ny + 1.0);
+        const rawX = -dx * nScale;
+        const rawY = dy * nScale;
+        const inv = 1.0 / Math.sqrt(rawX * rawX + rawY * rawY + 1.0);
+        const ux = rawX * inv, uy = rawY * inv, uz = inv;
 
         const idx = y0 + x;
-        const o = idx << 2;
-        nd[o]     = Math.max(0, Math.min(255, ((nx * inv * 0.5 + 0.5) * 255 + 0.5) | 0));
-        nd[o + 1] = Math.max(0, Math.min(255, ((ny * inv * 0.5 + 0.5) * 255 + 0.5) | 0));
-        nd[o + 2] = Math.max(0, Math.min(255, ((inv * 0.5 + 0.5) * 255 + 0.5) | 0));
-        nd[o + 3] = 255;
-
+        curNx[idx] = ux; curNy[idx] = uy; curNz[idx] = uz;
         const ao = aoField ? aoField[idx] : 1.0;
         const rg = roughField ? roughField[idx] : 0.5;
-        od[o]     = Math.max(0, Math.min(255, (ao * 255 + 0.5) | 0));
-        od[o + 1] = Math.max(0, Math.min(255, (rg * 255 + 0.5) | 0));
-        od[o + 2] = metalByte;
-        od[o + 3] = 255;
+        curAO[idx] = ao; curRg[idx] = rg;
+
+        const o = idx << 2;
+        nd0[o]     = Math.max(0, Math.min(255, ((ux * 0.5 + 0.5) * 255 + 0.5) | 0));
+        nd0[o + 1] = Math.max(0, Math.min(255, ((uy * 0.5 + 0.5) * 255 + 0.5) | 0));
+        nd0[o + 2] = Math.max(0, Math.min(255, ((uz * 0.5 + 0.5) * 255 + 0.5) | 0));
+        nd0[o + 3] = 255;
+
+        od0[o]     = Math.max(0, Math.min(255, (ao * 255 + 0.5) | 0));
+        od0[o + 1] = Math.max(0, Math.min(255, (rg * 255 + 0.5) | 0));
+        od0[o + 2] = metalByte;
+        od0[o + 3] = 255;
       }
     }
-    return {
-      normalMap: mkDirectDataTex(THREE, nd, size, repX, repY, false),
-      ormMap: mkDirectDataTex(THREE, od, size, repX, repY, false)
-    };
+
+    const normalMap = mkDirectDataTex(THREE, nd0, size, repX, repY, false);
+    const ormMap = mkDirectDataTex(THREE, od0, size, repX, repY, false);
+
+    if (isPow2 && size >= 4) {
+      const nMips = [{ data: nd0, width: size, height: size }];
+      const oMips = [{ data: od0, width: size, height: size }];
+      let pw = size;
+      while (pw > 1) {
+        const nw = pw >> 1;
+        const nLen = nw * nw;
+        const nextNx = new Float32Array(nLen);
+        const nextNy = new Float32Array(nLen);
+        const nextNz = new Float32Array(nLen);
+        const nextAO = new Float32Array(nLen);
+        const nextRg = new Float32Array(nLen);
+        const ndMip = new Uint8Array(nLen * 4);
+        const odMip = new Uint8Array(nLen * 4);
+
+        for (let y = 0; y < nw; y++) {
+          const r0 = (y * 2) * pw, r1 = (y * 2 + 1) * pw;
+          for (let x = 0; x < nw; x++) {
+            const c0 = x * 2, c1 = c0 + 1;
+            const i00 = r0 + c0, i10 = r0 + c1, i01 = r1 + c0, i11 = r1 + c1;
+            // Average UNNORMALIZED 3D vectors so normal dispersion accumulates across mip levels (Toksvig 2005)
+            const ax = (curNx[i00] + curNx[i10] + curNx[i01] + curNx[i11]) * 0.25;
+            const ay = (curNy[i00] + curNy[i10] + curNy[i01] + curNy[i11]) * 0.25;
+            const az = (curNz[i00] + curNz[i10] + curNz[i01] + curNz[i11]) * 0.25;
+            const len = Math.max(0.05, Math.min(1.0, Math.sqrt(ax * ax + ay * ay + az * az)));
+            const invL = 1.0 / len;
+
+            const aoAvg = (curAO[i00] + curAO[i10] + curAO[i01] + curAO[i11]) * 0.25;
+            const rgSqAvg = (
+              curRg[i00] * curRg[i00] + curRg[i10] * curRg[i10] +
+              curRg[i01] * curRg[i01] + curRg[i11] * curRg[i11]
+            ) * 0.25;
+            // Toksvig variance sigma^2 = (1 - ||N_avg||) / ||N_avg|| widens GGX roughness to conserve energy!
+            const toksvigVar = (1.0 - len) / len;
+            const rgComp = Math.min(1.0, Math.sqrt(rgSqAvg + Math.min(0.36, 0.68 * toksvigVar)));
+
+            const dst = y * nw + x;
+            nextNx[dst] = ax; nextNy[dst] = ay; nextNz[dst] = az;
+            nextAO[dst] = aoAvg; nextRg[dst] = rgComp;
+
+            const o = dst << 2;
+            ndMip[o]     = Math.max(0, Math.min(255, ((ax * invL * 0.5 + 0.5) * 255 + 0.5) | 0));
+            ndMip[o + 1] = Math.max(0, Math.min(255, ((ay * invL * 0.5 + 0.5) * 255 + 0.5) | 0));
+            ndMip[o + 2] = Math.max(0, Math.min(255, ((az * invL * 0.5 + 0.5) * 255 + 0.5) | 0));
+            ndMip[o + 3] = 255;
+
+            odMip[o]     = Math.max(4, Math.min(255, (aoAvg * 255 + 0.5) | 0));
+            odMip[o + 1] = Math.max(12, Math.min(255, (rgComp * 255 + 0.5) | 0));
+            odMip[o + 2] = metalByte;
+            odMip[o + 3] = 255;
+          }
+        }
+        nMips.push({ data: ndMip, width: nw, height: nw });
+        oMips.push({ data: odMip, width: nw, height: nw });
+        curNx = nextNx; curNy = nextNy; curNz = nextNz;
+        curAO = nextAO; curRg = nextRg;
+        pw = nw;
+      }
+      normalMap.mipmaps = nMips;
+      normalMap.generateMipmaps = false;
+      normalMap.needsUpdate = true;
+      ormMap.mipmaps = oMips;
+      ormMap.generateMipmaps = false;
+      ormMap.needsUpdate = true;
+    }
+
+    return { normalMap, ormMap };
   }
 
   function createHyperRealPBRTextures(THREE) {
@@ -335,22 +414,22 @@
       const v = y * invSPls;
       for (let x = 0; x < S_PLS; x++) {
         const u = x * invSPls;
-        const cloud = fbm2P(u * 6, v * 6, 6, 3);
-        const micro = fbm2P(u * 32, v * 32, 32, 2);
-        const hVal = cloud * 0.65 + micro * 0.35;
-        const lum = 225 + (hVal - 0.5) * 14;
+        const cloud = fbm2P(u * 4, v * 4, 4, 3);
+        const micro = fbm2P(u * 16, v * 16, 16, 2);
+        const hVal = cloud * 0.86 + micro * 0.14;
+        const lum = 228 + (hVal - 0.5) * 9;
         const idx = y * S_PLS + x, o = idx << 2;
         plsPx[o]     = (lum + 2.5) | 0;
         plsPx[o + 1] = (lum + 0.5) | 0;
-        plsPx[o + 2] = (lum - 3.5) | 0;
+        plsPx[o + 2] = (lum - 3.0) | 0;
         plsPx[o + 3] = 255;
         plsH[idx] = hVal;
-        plsR[idx] = 0.78 + (1.0 - cloud) * 0.14;
-        plsAO[idx] = 0.90 + 0.10 * hVal;
+        plsR[idx] = 0.82 + (1.0 - cloud) * 0.12;
+        plsAO[idx] = 0.94 + 0.06 * hVal;
       }
     }
-    const plsMaps = buildPBRMapsFromFields(THREE, S_PLS, plsH, plsR, plsAO, 0.72, 3.0, 3.0);
-    const plsAlbedo = mkDirectDataTex(THREE, plsPx, S_PLS, 3.0, 3.0, true);
+    const plsMaps = buildPBRMapsFromFields(THREE, S_PLS, plsH, plsR, plsAO, 0.26, 2.2, 2.2);
+    const plsAlbedo = mkDirectDataTex(THREE, plsPx, S_PLS, 2.2, 2.2, true);
 
     // 6. Gallery Impasto Canvas Paintings + OLED Cinema Landscape
     const mkGalleryCanvas = (kind) => {
@@ -910,7 +989,7 @@
     else if (f.type === "sofa_sect") {
       const sw = f.w, sd = f.d;
       const legH = Math.max(4, f.under || 10);
-      addM(rBox(THREE, sw + 130, 2.2, sd + 150, 1.0, 2), mats.rugWarm, -15, 1.1, -30, 0, 0, 0, false);
+      addM(rBox(THREE, sw + 130, 2.2, sd + 150, 1.0, 2), mats.rugWarm, -15, 1.4, -30, 0, 0, 0, false);
       for (const [lx, lz] of [[-sw * 0.44, sd * 0.36], [0, sd * 0.36], [sw * 0.44, sd * 0.36], [-sw * 0.44, -sd * 0.42], [-sw * 0.16, -sd * 0.42], [sw * 0.44, 0]]) {
         addM(new THREE.CylinderGeometry(2.6, 1.9, legH, 14), mats.brass, lx, legH * 0.5, lz);
       }
@@ -1001,7 +1080,7 @@
       const isKing = f.type === "bed_king";
       const legH = Math.max(6, f.under || 12);
       if (!isDollhouse) {
-        addM(rBox(THREE, bw + 90, 2.0, bd + 75, 1.0, 2), mats.rugCool, 0, 1.0, 18, 0, 0, 0, false);
+        addM(rBox(THREE, bw + 90, 2.0, bd + 75, 1.0, 2), mats.rugCool, 0, 1.3, 18, 0, 0, 0, false);
       }
       const frameMat = isDollhouse ? mats.birchPly : (isKing ? mats.uphGrey : mats.honeyWood);
       addM(rBox(THREE, bw, 16, bd, 3.5, 4), frameMat, 0, legH + 8, 0);

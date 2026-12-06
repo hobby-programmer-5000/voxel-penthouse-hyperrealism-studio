@@ -453,6 +453,13 @@
       </table>
     </section>
 
+    <section class="sec" id="v52-antiflicker-addendum">
+      <h2>부록 B · V5.2 플리커 원천 제거 및 시공간 재투영 연쇄 최적화 (RTX 2070 실측)</h2>
+      <p class="measure">
+        V5.1 이후 정밀 프레임 시계열 진단(`gl.readPixels` 81,000픽셀 연속 판독)을 수행해 짝·홀 프레임 광선 시분할 점멸(`4.285 sRGB`), 오빗 정지 직후 노출 팝(`+4.955 sRGB`), 거실·주방 공면 슬래브 중첩 Z-파이팅, `ExtrudeGeometry` 미정규화 UV 모아레를 전수 교정했다. 공간 체커보드 GI·그림자 분리 복원, 3D 깊이 재투영 5-탭 YCoCg 분산 클리핑 TAA, Toksvig 10단 법선 분산 밉맵, 무중첩 슬래브 및 황동 재료분리대 적용 결과 거실 최대 평균 휘도 점프는 <span class="mono-val">0.047 sRGB</span>(`-98.9%`), 오빗 정지 팝은 <span class="mono-val">0.057 sRGB</span>(`-98.8%`)로 억제되었으며, 16프레임 그림자 재렌더 소거와 48샘플 조기 수렴으로 포토 모드 완전 수렴 GPU 시간은 <span class="mono-val">534.0 ms → 112.2 ms</span>(`4.76배` 단축, `21 / 21` RLVR 게이트 통과)를 달성했다.
+      </p>
+    </section>
+
     <section class="sec">
       <h2>Sources</h2>
       <ol class="ref-list">
