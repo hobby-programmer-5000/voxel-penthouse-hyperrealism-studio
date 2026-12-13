@@ -4142,7 +4142,7 @@ function ru(){let e=null,t=!1,n=null,i=null;function r(t,s){i=e.requestAnimation
           ...f,
           id: clampNum(f?.id, 1, 999999, idx + 1),
           type: spec.type,
-          name: typeof f?.name === "string" && f.name.trim() ? f.name : spec.name,
+          name: typeof f?.name === "string" && f.name.trim() ? f.name.slice(0, 60) : spec.name,
           x: sx, y: sy, z: sz, w: sw, d: sd, h: sh, rot: srot,
           under: clampNum(f?.under, 0, 300, spec.under || 0),
           clearFront: clampNum(f?.clearFront, 0, 300, spec.clearFront || 0),
@@ -6893,6 +6893,11 @@ function ru(){let e=null,t=!1,n=null,i=null;function r(t,s){i=e.requestAnimation
     // 11. UI WIRING & HUD UPDATES
     // =========================================================================
     let toastTimer = null;
+    // Furniture names can come from a pasted blueprint JSON: escape them before any innerHTML use.
+    function escHtml(v) {
+      return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
     function showToast(msg) {
       const el = document.getElementById("appToast");
       el.textContent = msg;
@@ -6954,10 +6959,10 @@ function ru(){let e=null,t=!1,n=null,i=null;function r(t,s){i=e.requestAnimation
         `• <strong>반려식물 광환경:</strong> ${s.plantStatus}`;
 
       const ventMsg = diagCache.ventBlockedBy
-        ? `<span class="status-tag tag-warn">${diagCache.ventBlockedBy} 중앙 통풍로 일부 차폐</span>`
+        ? `<span class="status-tag tag-warn">${escHtml(diagCache.ventBlockedBy)} 중앙 통풍로 일부 차폐</span>`
         : `<span class="status-tag tag-ok">거실 통창 ↔ 갤러리 홀 전실 맞통풍 개방</span>`;
       const cableMsg = diagCache.cableWarnings.length
-        ? `<span class="status-tag tag-warn">바닥 매립콘센트 권장: ${diagCache.cableWarnings.join(", ")}</span>`
+        ? `<span class="status-tag tag-warn">바닥 매립콘센트 권장: ${diagCache.cableWarnings.map(escHtml).join(", ")}</span>`
         : `<span class="status-tag tag-ok">전 가전 벽면·아일랜드 콘센트 반경 충족</span>`;
       document.getElementById("mepDetailReadout").innerHTML =
         `• <strong>전실 로봇청소기(${state.robotClearanceCm}cm 기준) 개구부 통과율:</strong> <strong>${diagCache.robotPct}%</strong><br>` +
